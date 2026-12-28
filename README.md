@@ -24,15 +24,23 @@ To download the whole folder as a single zip file instead, use https://www.dropb
 
 | Archive | Size | Contents |
 |---|---|---|
-| `AFNO_BOB-v2.0-models.zip` | 518 MB | Trained weights in `results/models/`: the nine paper models and the five rollout-length ablation models |
+| `AFNO_BOB-v2.0-models.zip` | 518 MB | Trained weights in `results/models/`: the nine original v2.0 models and the five rollout-length ablation models |
 | `AFNO_BOB-v2.0-checkpoints.zip` | 1.5 GB | Full training checkpoints (`results/models/checkpoint_*.pth`, model, optimizer and scheduler states) for resuming training |
 | `AFNO_BOB-v2.0-ancillary-data.zip` | 136 MB | `data/1993_2020/mean/` normalization statistics (1993–2018) and `data/eof_perturbations/` seasonal EOFs for ensemble initial-state perturbations |
-| `AFNO_BOB-v2.0-results.zip` | 3.4 MB | Metrics files behind the paper's tables and figures, training-loss histories, rollout ablation results |
+| `AFNO_BOB-v2.0-results.zip` | 3.4 MB | Original v2.0 metrics, training-loss histories, rollout ablation results |
+| `AFNO_ConvLSTM_and_maps.zip` | 56.8 MB | Revised ConvLSTM E02 weights (epoch 193) and spatial RMSE fields for S2 Fig |
 | `SHA256SUMS.txt` | — | Checksums; verify with `sha256sum -c SHA256SUMS.txt` |
 
-Unzip the archives in the repository root. The paths inside them are relative to that root. The normalization statistics in the ancillary archive are needed for any inference or training.
+Unzip the four `AFNO_BOB-v2.0-*` archives in the repository root. The paths inside them are relative to that root. The normalization statistics in the ancillary archive are needed for any inference or training.
 
-### Trained models
+### Revised manuscript
+
+For the revised ConvLSTM comparison, use **E02** from `AFNO_ConvLSTM_and_maps.zip`. Extract it and the paper's `S1_File.zip` into the same directory, merging `revision_code/`. Run `sha256sum -c SHA256_COMPANION.txt` there to verify both files.
+
+- `revision_code/diagnostics/convlstm/ConvLSTM_BoB_Surf_E02.pth` is the selected checkpoint. Use the scripts and `convlstm_bob_e02.yaml` in the same directory from S1 File.
+- `revision_code/diagnostics/maps.npz` supplies the spatial RMSE fields used by `figures.py` for S2 Fig.
+
+### Original v2.0 models
 
 | Paper label | File | Configuration | Training |
 |---|---|---|---|
@@ -91,7 +99,7 @@ The code indexes each file by day from its first date (1993-01-01 or 2021-01-01)
 
 ## Reproducing the paper
 
-`REPRODUCE.md` lists, for each table and figure, the commands that produce it and the output files. Training commands are also listed there. Training the nine paper models takes about 13–41 GPU-hours each on an RTX A6000.
+`REPRODUCE.md` lists, for each table and figure, the commands that produce it and the output files. Training commands are also listed there. Training the nine original v2.0 models takes about 13–41 GPU-hours each on an RTX A6000.
 
 ## Citation
 
