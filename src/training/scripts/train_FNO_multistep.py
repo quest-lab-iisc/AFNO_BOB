@@ -43,7 +43,7 @@ sys.path.append(str(Path(__file__).parent.parent.parent))
 from configmypy import ConfigPipeline, YamlConfig, ArgparseConfig
 from neuralop.models import FNO
 from data_pipeline.loaders.data_loader import load_and_prepare_data
-from training.trainer import Trainer
+from training.trainer import Trainer, restore_operator_weights
 from training.utils.experiment_logger import (
     log_experiment,
     setup_logging,
@@ -192,7 +192,7 @@ def main():
         )
         scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode="min")
         if checkpoint_data is not None:
-            model.load_state_dict(checkpoint_data["model_state_dict"])
+            restore_operator_weights(model, checkpoint_data["model_state_dict"])
             optimizer.load_state_dict(checkpoint_data["optimizer_state_dict"])
             scheduler.load_state_dict(checkpoint_data["scheduler_state_dict"])
         loss_fn = nn.L1Loss()

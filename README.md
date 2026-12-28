@@ -7,7 +7,7 @@ Code for **Adaptive Fourier neural operators for ensemble forecasting of the Bay
 Use a writable copy. The following commands regenerate analysis files and plots in that copy. They do not download data, train networks or require a GPU.
 
 ```bash
-python -m pip install numpy pandas scipy matplotlib pillow
+python -m pip install numpy pandas scipy matplotlib Pillow==13.0.0
 bash scripts/reproduce.sh
 ```
 
@@ -29,7 +29,11 @@ See [input setup](REPRODUCE.md#inputs-and-environment) for the model paths. The 
 
 ## Train or evaluate the models
 
-Use Python 3.12 and a matching CUDA installation for GPU runs. The study used PyTorch 2.6.0. Install requirements.txt in a fresh environment. For full experiments, provide the external data and checkpoints described in [REPRODUCE.md](REPRODUCE.md).
+Use Python 3.12 and a matching CUDA installation for GPU runs. Install `requirements.txt` in a fresh environment. The paper used PyTorch 2.6.0 with CUDA 12.4. The original dependency list in `requirements-paper.txt` records the study environment for reproducibility. It includes older packages with known security advisories.
+
+Load checkpoints only from trusted sources. Verify the downloaded archives against the release checksums before extraction. Some training and evaluation scripts deserialize Python objects as part of loading the models.
+
+For full experiments, provide the external data and checkpoints described in [REPRODUCE.md](REPRODUCE.md).
 
 | Model | Single-step configuration | Three-step configuration |
 |---|---|---|
@@ -40,6 +44,12 @@ Use Python 3.12 and a matching CUDA installation for GPU runs. The study used Py
 | ConvLSTM | convlstm_bob_e02.yaml | — |
 
 The identifiers match the evaluated weights. All nine configurations use the full 224 × 224 model grid. ConvLSTM uses MAE and resets the recurrent state for each one-step forecast. The scores use the common GLORYS ocean grid.
+
+## Compatibility checks
+
+For the published numerical comparison, use PyTorch 2.6.0 with CUDA 12.4. We also tested PyTorch 2.10.0 with CUDA 12.6 on an RTX A6000. All nine configurations completed nine-day rollouts for 68 monthly starts from January 2020 through August 2025. All 45 mean RMSEs agreed at three decimal places on this sample. Individual forecasts differed, with the largest salinity RMSE difference of 0.0045 psu for ConvLSTM at day nine. These checks covered inference and a resumed optimizer step for each model. Full training used the original environment.
+
+Run `PYTHONPATH=src python -m pytest -q tests` to check strict parameter loading when neuraloperator adds configuration metadata to a checkpoint.
 
 ## Where to look
 

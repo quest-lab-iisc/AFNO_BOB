@@ -30,6 +30,18 @@ from tqdm import tqdm
 from training.utils.experiment_logger import get_model_filename
 
 
+def restore_operator_weights(model, state_dict):
+    """Restore FNO/TFNO parameters, ignoring only neuraloperator's config entry."""
+    # neuraloperator 2.0 adds a dict at the top level of wrapped state dicts.
+    # Keep PyTorch's own OrderedDict._metadata and check all tensor keys strictly.
+    if isinstance(state_dict.get("_metadata"), dict):
+        from copy import copy
+
+        state_dict = copy(state_dict)
+        del state_dict["_metadata"]
+    model.load_state_dict(state_dict, strict=True)
+
+
 class Trainer:
     """Trainer for the AFNO ocean dynamics model.
 
