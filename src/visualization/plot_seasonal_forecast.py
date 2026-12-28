@@ -21,11 +21,12 @@ Outputs:
 
 Example:
     python src/visualization/plot_seasonal_forecast.py \\
-        --config_file afno_bob_surf_e06p1.yaml \\
-        --dates 14-01-2020,19-04-2020,14-07-2020,19-10-2020 \\
+        --config_file afno_bob_surf_e14.yaml \\
+        --dates 15-01-2020,15-04-2020,15-07-2020,15-10-2020 \\
         --season_labels "Winter,Pre-monsoon,Monsoon,Post-monsoon" \\
         --device cuda:0
 """
+
 import argparse
 import sys
 from pathlib import Path
@@ -35,7 +36,8 @@ import numpy as np
 import torch
 import xarray as xr
 import matplotlib
-matplotlib.use('Agg')
+
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 from matplotlib.gridspec import GridSpec
@@ -47,29 +49,32 @@ sys.path.append(str(Path(__file__).parent.parent))
 
 from configmypy import ConfigPipeline, YamlConfig
 from models.architectures.afno.afnonet import AFNONet
-from data_pipeline.preprocessing.transformers.normalize_transform import PreprocessTransform
+from data_pipeline.preprocessing.transformers.normalize_transform import (
+    PreprocessTransform,
+)
 from inference.utils import postprocess_ocean_variable, date_to_day_index
 
 try:
     import cmocean
+
     _SST_CMAP = cmocean.cm.thermal
     _SSS_CMAP = cmocean.cm.haline
 except ImportError:
-    _SST_CMAP = 'RdYlBu_r'
-    _SSS_CMAP = 'viridis'
+    _SST_CMAP = "RdYlBu_r"
+    _SSS_CMAP = "viridis"
 
-_ERR_CMAP = 'RdBu_r'
+_ERR_CMAP = "RdBu_r"
 _LON_RANGE = (77, 99)
 _LAT_RANGE = (4, 23)
-_REF_DATE = '01-01-1993'
+_REF_DATE = "01-01-1993"
 
 _NAME_MAP = {
-    'AFNO_BoB_Surf_E14': 'AFNO RT',
-    'AFNO_BoB_Surf_E13': 'AFNO 1T',
-    'TFNO_BoB_Surf_E04': 'TFNO RT',
-    'TFNO_BoB_Surf_E03': 'TFNO 1T',
-    'FNO_BoB_Surf_E04':  'FNO RT',
-    'UNO_BoB_Surf_E04':  'UNO RT',
+    "AFNO_BoB_Surf_E14": "AFNO RT",
+    "AFNO_BoB_Surf_E13": "AFNO 1T",
+    "TFNO_BoB_Surf_E04": "TFNO RT",
+    "TFNO_BoB_Surf_E03": "TFNO 1T",
+    "FNO_BoB_Surf_E04": "FNO RT",
+    "UNO_BoB_Surf_E04": "UNO RT",
 }
 
 
@@ -88,8 +93,9 @@ def model_display_name(name):
     """
     return _NAME_MAP.get(name, name)
 
-DEFAULT_DATES = ['14-01-2020', '19-04-2020', '14-07-2020', '19-10-2020']
-DEFAULT_LABELS = ['Winter', 'Pre-monsoon', 'Monsoon', 'Post-monsoon']
+
+DEFAULT_DATES = ["15-01-2020", "15-04-2020", "15-07-2020", "15-10-2020"]
+DEFAULT_LABELS = ["Winter", "Pre-monsoon", "Monsoon", "Post-monsoon"]
 
 
 def parse_args():
@@ -101,23 +107,49 @@ def parse_args():
     Example:
         >>> args = parse_args()
     """
-    p = argparse.ArgumentParser(description='Seasonal one-day-ahead SST/SSS forecast panel')
-    p.add_argument('--config_file', default='afno_bob_surf_e06p1.yaml',
-                   help='YAML config filename inside config/ (selects model + data paths)')
-    p.add_argument('--model_path', default=None,
-                   help='Explicit path to .pth weights; default: results/models/{name}.pth')
-    p.add_argument('--dates', default=','.join(DEFAULT_DATES),
-                   help='Comma-separated input dates dd-mm-yyyy, one per panel row')
-    p.add_argument('--season_labels', default=','.join(DEFAULT_LABELS),
-                   help='Comma-separated row labels matching --dates')
-    p.add_argument('--device', default=None,
-                   help='Compute device, e.g. cuda:0 or cpu (overrides config)')
-    p.add_argument('--output', default=None,
-                   help='Output path without extension; default: results/plots/{name}_seasonal_forecast')
-    p.add_argument('--sst_range', default=None,
-                   help='SST colourbar "vmin,vmax" in °C; default: auto from data')
-    p.add_argument('--sss_range', default=None,
-                   help='SSS colourbar "vmin,vmax" in psu; default: auto from data')
+    p = argparse.ArgumentParser(
+        description="Seasonal one-day-ahead SST/SSS forecast panel"
+    )
+    p.add_argument(
+        "--config_file",
+        default="afno_bob_surf_e14.yaml",
+        help="YAML config filename inside config/ (selects model + data paths)",
+    )
+    p.add_argument(
+        "--model_path",
+        default=None,
+        help="Explicit path to .pth weights; default: results/models/{name}.pth",
+    )
+    p.add_argument(
+        "--dates",
+        default=",".join(DEFAULT_DATES),
+        help="Comma-separated input dates dd-mm-yyyy, one per panel row",
+    )
+    p.add_argument(
+        "--season_labels",
+        default=",".join(DEFAULT_LABELS),
+        help="Comma-separated row labels matching --dates",
+    )
+    p.add_argument(
+        "--device",
+        default=None,
+        help="Compute device, e.g. cuda:0 or cpu (overrides config)",
+    )
+    p.add_argument(
+        "--output",
+        default=None,
+        help="Output path without extension; default: results/plots/{name}_seasonal_forecast",
+    )
+    p.add_argument(
+        "--sst_range",
+        default=None,
+        help='SST colourbar "vmin,vmax" in °C; default: auto from data',
+    )
+    p.add_argument(
+        "--sss_range",
+        default=None,
+        help='SSS colourbar "vmin,vmax" in psu; default: auto from data',
+    )
     return p.parse_args()
 
 
@@ -125,17 +157,19 @@ def load_config(config_file):
     """Load model and data configuration from a YAML file in config/.
 
     Args:
-        config_file (str): Filename of the YAML config, e.g. afno_bob_surf_e06p1.yaml
+        config_file (str): Filename of the YAML config, e.g. afno_bob_surf_e14.yaml
 
     Returns:
         config: configmypy configuration object.
 
     Example:
-        >>> config = load_config('afno_bob_surf_e06p1.yaml')
+        >>> config = load_config('afno_bob_surf_e14.yaml')
     """
-    pipe = ConfigPipeline([
-        YamlConfig(config_file, config_name='default', config_folder='config/'),
-    ])
+    pipe = ConfigPipeline(
+        [
+            YamlConfig(config_file, config_name="default", config_folder="config/"),
+        ]
+    )
     return pipe.read_conf()
 
 
@@ -154,11 +188,11 @@ def load_model(config, model_path, device):
         torch.nn.Module: Model in eval mode on the specified device.
 
     Example:
-        >>> model = load_model(config, 'results/models/AFNO_BoB_Surf_E06p1.pth', torch.device('cpu'))
+        >>> model = load_model(config, 'results/models/AFNO_BoB_Surf_E14.pth', torch.device('cpu'))
     """
     arch = _detect_arch(config)
 
-    if arch == 'tfno':
+    if arch == "tfno":
         import torch.nn.functional as F
         from neuralop.models import TFNO
 
@@ -175,7 +209,7 @@ def load_model(config, model_path, device):
                     >>> m = TFNOWrapper(config)
                 """
                 super().__init__()
-                nl_map = {'gelu': F.gelu, 'relu': F.relu, 'tanh': torch.tanh}
+                nl_map = {"gelu": F.gelu, "relu": F.relu, "tanh": torch.tanh}
                 self.tfno = TFNO(
                     n_modes=tuple(cfg.tfno.n_modes),
                     in_channels=cfg.data.in_chs,
@@ -215,13 +249,13 @@ def load_model(config, model_path, device):
         model = AFNONet(config)
 
     ckpt = torch.load(model_path, map_location=device, weights_only=False)
-    if isinstance(ckpt, dict) and 'model_state_dict' in ckpt:
-        state_dict = ckpt['model_state_dict']
+    if isinstance(ckpt, dict) and "model_state_dict" in ckpt:
+        state_dict = ckpt["model_state_dict"]
     else:
         state_dict = ckpt
     # _metadata is an internal PyTorch OrderedDict attribute that occasionally
     # gets serialised as a regular key; strip it before load_state_dict.
-    state_dict = {k: v for k, v in state_dict.items() if k != '_metadata'}
+    state_dict = {k: v for k, v in state_dict.items() if k != "_metadata"}
     model.load_state_dict(state_dict)
     model.to(device).eval()
     return model
@@ -243,17 +277,17 @@ def load_norm_stats(config):
     d = Path(config.data.mean_dir)
     mean, variance = {}, {}
 
-    for var in ['thetao', 'so', 'uo', 'vo', 'zos']:
-        f = d / f'mean_{var}_1993_2018_all_months.npy'
+    for var in ["thetao", "so", "uo", "vo", "zos"]:
+        f = d / f"mean_{var}_1993_2018_all_months.npy"
         mean[var] = np.load(f) if f.exists() else None
 
-    for var in ['ssr', 'tp', 'u10', 'v10', 'msl', 'tcc']:
-        f = d / f'{var}_mean_1993_2018_all_months.npy'
+    for var in ["ssr", "tp", "u10", "v10", "msl", "tcc"]:
+        f = d / f"{var}_mean_1993_2018_all_months.npy"
         mean[var] = np.load(f) if f.exists() else None
 
-    for var in ['ssr', 'tp', 'msl']:
-        f = d / f'{var}_var_1993_2018_all_months.npy'
-        variance[f'{var}_std'] = np.sqrt(np.load(f)) if f.exists() else None
+    for var in ["ssr", "tp", "msl"]:
+        f = d / f"{var}_var_1993_2018_all_months.npy"
+        variance[f"{var}_std"] = np.sqrt(np.load(f)) if f.exists() else None
 
     return mean, variance
 
@@ -282,9 +316,9 @@ def _detect_arch(config):
     # so hasattr() does not work here — use an explicit try/except.
     try:
         _ = config.tfno
-        return 'tfno'
+        return "tfno"
     except (KeyError, AttributeError):
-        return 'afno'
+        return "afno"
 
 
 def _preprocess_atm(raw, var, mean, variance, transform):
@@ -300,15 +334,21 @@ def _preprocess_atm(raw, var, mean, variance, transform):
     Returns:
         torch.Tensor: (1, 224, 224) normalised tensor.
     """
-    if var == 'ssr':
-        out = transform(raw, mean[var], variable=var, type='atm', variance=variance['ssr_std'])
-    elif var == 'tp':
-        out = transform(raw, mean[var], variable=var, type='atm', variance=variance['tp_std'])
-    elif var == 'msl':
-        out = transform(raw, mean[var], variable=var, type='atm', variance=variance['msl_std'])
+    if var == "ssr":
+        out = transform(
+            raw, mean[var], variable=var, type="atm", variance=variance["ssr_std"]
+        )
+    elif var == "tp":
+        out = transform(
+            raw, mean[var], variable=var, type="atm", variance=variance["tp_std"]
+        )
+    elif var == "msl":
+        out = transform(
+            raw, mean[var], variable=var, type="atm", variance=variance["msl_std"]
+        )
     else:
-        out = transform(raw, mean[var], variable=var, type='atm')
-    return out.squeeze(1)   # (1, 224, 224)
+        out = transform(raw, mean[var], variable=var, type="atm")
+    return out.squeeze(1)  # (1, 224, 224)
 
 
 def _preprocess_ocean(raw, var, mean, transform):
@@ -324,7 +364,7 @@ def _preprocess_ocean(raw, var, mean, transform):
         torch.Tensor: (1, 224, 224) normalised tensor.
     """
     out = transform(raw, mean[var], variable=var)
-    return out.squeeze(1)   # (1, 224, 224)
+    return out.squeeze(1)  # (1, 224, 224)
 
 
 def build_input(config, day_idx, ocean_ds, atm_ds, mean, variance, transform):
@@ -353,14 +393,14 @@ def build_input(config, day_idx, ocean_ds, atm_ds, mean, variance, transform):
 
     channels = []
     for var in config.data.atm_variable:
-        raw = atm_ds[var][atm_t:atm_t + 1].values
+        raw = atm_ds[var][atm_t : atm_t + 1].values
         channels.append(_preprocess_atm(raw, var, mean, variance, transform))
 
     for var in config.data.variable:
-        raw = ocean_ds[var][day_idx:day_idx + 1].values
+        raw = ocean_ds[var][day_idx : day_idx + 1].values
         channels.append(_preprocess_ocean(raw, var, mean, transform))
 
-    return torch.cat(channels, dim=0)   # (11, 224, 224)
+    return torch.cat(channels, dim=0)  # (11, 224, 224)
 
 
 def model_forward(model, x, device):
@@ -417,7 +457,7 @@ def load_truth(ocean_ds, var, day_idx):
     return ocean_ds[var][day_idx + 1].values.squeeze()
 
 
-def get_coords(ocean_ds, var='thetao'):
+def get_coords(ocean_ds, var="thetao"):
     """Extract 1-D longitude and latitude coordinate arrays from the dataset.
 
     Falls back to linearly-spaced arrays over the Bay of Bengal domain if
@@ -437,13 +477,13 @@ def get_coords(ocean_ds, var='thetao'):
     da = ocean_ds[var]
     lons = lats = None
 
-    for name in ['longitude', 'lon', 'x', 'nav_lon']:
+    for name in ["longitude", "lon", "x", "nav_lon"]:
         if name in da.coords:
             arr = da.coords[name].values
             lons = arr[0] if arr.ndim > 1 else arr
             break
 
-    for name in ['latitude', 'lat', 'y', 'nav_lat']:
+    for name in ["latitude", "lat", "y", "nav_lat"]:
         if name in da.coords:
             arr = da.coords[name].values
             lats = arr[:, 0] if arr.ndim > 1 else arr
@@ -457,7 +497,9 @@ def get_coords(ocean_ds, var='thetao'):
     return lons, lats
 
 
-def run_season_forecasts(config, model, dates, ocean_ds, atm_ds, mean, variance, device):
+def run_season_forecasts(
+    config, model, dates, ocean_ds, atm_ds, mean, variance, device
+):
     """Run one-day-ahead forecasts for each input date and collect SST/SSS results.
 
     Args:
@@ -476,7 +518,7 @@ def run_season_forecasts(config, model, dates, ocean_ds, atm_ds, mean, variance,
             (all arrays at native GLORYS resolution).
 
     Example:
-        >>> results = run_season_forecasts(config, model, ['14-01-2020'], ...)
+        >>> results = run_season_forecasts(config, model, ['15-01-2020'], ...)
     """
     transform = PreprocessTransform(config)
     lons, lats = get_coords(ocean_ds)
@@ -485,33 +527,35 @@ def run_season_forecasts(config, model, dates, ocean_ds, atm_ds, mean, variance,
     for date_str in dates:
         day_idx = date_to_day_index(date_str, _REF_DATE)
         pred_date = (
-            datetime.strptime(date_str, '%d-%m-%Y') + timedelta(days=1)
-        ).strftime('%d-%b-%Y')
-        print(f'  {date_str} → {pred_date}')
+            datetime.strptime(date_str, "%d-%m-%Y") + timedelta(days=1)
+        ).strftime("%d-%b-%Y")
+        print(f"  {date_str} → {pred_date}")
 
         x = build_input(config, day_idx, ocean_ds, atm_ds, mean, variance, transform)
         output_arr = model_forward(model, x, device)
 
-        sst_pred  = postprocess_var(output_arr, config, 'thetao', mean)
-        sss_pred  = postprocess_var(output_arr, config, 'so',     mean)
-        sst_truth = load_truth(ocean_ds, 'thetao', day_idx)
-        sss_truth = load_truth(ocean_ds, 'so',     day_idx)
+        sst_pred = postprocess_var(output_arr, config, "thetao", mean)
+        sss_pred = postprocess_var(output_arr, config, "so", mean)
+        sst_truth = load_truth(ocean_ds, "thetao", day_idx)
+        sss_truth = load_truth(ocean_ds, "so", day_idx)
 
         # NaN propagates from truth (land pixels) into the error naturally
         sst_err = sst_pred - sst_truth
         sss_err = sss_pred - sss_truth
 
-        results.append({
-            'pred_date': pred_date,
-            'sst_pred':  sst_pred,
-            'sst_truth': sst_truth,
-            'sst_err':   sst_err,
-            'sss_pred':  sss_pred,
-            'sss_truth': sss_truth,
-            'sss_err':   sss_err,
-            'lons':      lons,
-            'lats':      lats,
-        })
+        results.append(
+            {
+                "pred_date": pred_date,
+                "sst_pred": sst_pred,
+                "sst_truth": sst_truth,
+                "sst_err": sst_err,
+                "sss_pred": sss_pred,
+                "sss_truth": sss_truth,
+                "sss_err": sss_err,
+                "lons": lons,
+                "lats": lats,
+            }
+        )
 
     return results
 
@@ -534,13 +578,18 @@ def compute_color_ranges(results, sst_range=None, sss_range=None):
     Example:
         >>> ranges = compute_color_ranges(results, sst_range=(28.0, 31.0))
     """
+
     def _pool(arrays):
         return np.concatenate([a[~np.isnan(a)].ravel() for a in arrays])
 
-    sst_all  = _pool([r['sst_pred']  for r in results] + [r['sst_truth'] for r in results])
-    sss_all  = _pool([r['sss_pred']  for r in results] + [r['sss_truth'] for r in results])
-    sst_errs = _pool([r['sst_err']   for r in results])
-    sss_errs = _pool([r['sss_err']   for r in results])
+    sst_all = _pool(
+        [r["sst_pred"] for r in results] + [r["sst_truth"] for r in results]
+    )
+    sss_all = _pool(
+        [r["sss_pred"] for r in results] + [r["sss_truth"] for r in results]
+    )
+    sst_errs = _pool([r["sst_err"] for r in results])
+    sss_errs = _pool([r["sss_err"] for r in results])
 
     if sst_range:
         s_vmin, s_vmax = sst_range
@@ -557,12 +606,12 @@ def compute_color_ranges(results, sst_range=None, sss_range=None):
     sss_elim = np.percentile(np.abs(sss_errs), 98)
 
     return {
-        'sst_vmin':     s_vmin,
-        'sst_vmax':     s_vmax,
-        'sst_err_lim':  sst_elim,
-        'sss_vmin':     ss_vmin,
-        'sss_vmax':     ss_vmax,
-        'sss_err_lim':  sss_elim,
+        "sst_vmin": s_vmin,
+        "sst_vmax": s_vmax,
+        "sst_err_lim": sst_elim,
+        "sss_vmin": ss_vmin,
+        "sss_vmax": ss_vmax,
+        "sss_err_lim": sss_elim,
     }
 
 
@@ -577,21 +626,25 @@ def setup_map(ax, left_labels=False, bottom_labels=False):
     Example:
         >>> setup_map(ax, left_labels=True, bottom_labels=True)
     """
-    ax.set_extent([_LON_RANGE[0], _LON_RANGE[1], _LAT_RANGE[0], _LAT_RANGE[1]],
-                  crs=ccrs.PlateCarree())
-    ax.add_feature(cfeature.LAND,      facecolor='#d3d3d3', edgecolor='#555555',
-                   linewidth=0.4, zorder=3)
+    ax.set_extent(
+        [_LON_RANGE[0], _LON_RANGE[1], _LAT_RANGE[0], _LAT_RANGE[1]],
+        crs=ccrs.PlateCarree(),
+    )
+    ax.add_feature(
+        cfeature.LAND, facecolor="#d3d3d3", edgecolor="#555555", linewidth=0.4, zorder=3
+    )
     ax.add_feature(cfeature.COASTLINE, linewidth=0.4, zorder=4)
-    gl = ax.gridlines(draw_labels=True, linewidth=0.6, color='gray',
-                      alpha=0.7, linestyle='--')
-    gl.xlocator     = FixedLocator([80, 85, 90, 95, 100])
-    gl.ylocator     = FixedLocator([5, 10, 15, 20, 25])
-    gl.top_labels    = False
-    gl.right_labels  = False
-    gl.left_labels   = left_labels
+    gl = ax.gridlines(
+        draw_labels=True, linewidth=0.6, color="gray", alpha=0.7, linestyle="--"
+    )
+    gl.xlocator = FixedLocator([80, 85, 90, 95, 100])
+    gl.ylocator = FixedLocator([5, 10, 15, 20, 25])
+    gl.top_labels = False
+    gl.right_labels = False
+    gl.left_labels = left_labels
     gl.bottom_labels = bottom_labels
-    gl.xlabel_style  = {'size': 6}
-    gl.ylabel_style  = {'size': 6}
+    gl.xlabel_style = {"size": 6}
+    gl.ylabel_style = {"size": 6}
 
 
 def draw_panel(ax, data, lons, lats, cmap, norm):
@@ -612,8 +665,16 @@ def draw_panel(ax, data, lons, lats, cmap, norm):
         >>> mesh = draw_panel(ax, sst_field, lons, lats, cmap, norm)
     """
     lon2d, lat2d = np.meshgrid(lons, lats)
-    return ax.pcolormesh(lon2d, lat2d, data, cmap=cmap, norm=norm,
-                         transform=ccrs.PlateCarree(), zorder=1, shading='auto')
+    return ax.pcolormesh(
+        lon2d,
+        lat2d,
+        data,
+        cmap=cmap,
+        norm=norm,
+        transform=ccrs.PlateCarree(),
+        zorder=1,
+        shading="auto",
+    )
 
 
 def _error_metrics(err):
@@ -630,12 +691,14 @@ def _error_metrics(err):
         >>> rmse, mae = _error_metrics(sst_err)
     """
     valid = err[~np.isnan(err)]
-    rmse = np.sqrt(np.mean(valid ** 2))
-    mae  = np.mean(np.abs(valid))
+    rmse = np.sqrt(np.mean(valid**2))
+    mae = np.mean(np.abs(valid))
     return rmse, mae
 
 
-def build_figure(results, season_labels, ranges, config, output_path, arch_label='Model'):
+def build_figure(
+    results, season_labels, ranges, config, output_path, arch_label="Model"
+):
     """Assemble and save the seasonal 4×6 forecast panel figure.
 
     Args:
@@ -654,24 +717,31 @@ def build_figure(results, season_labels, ranges, config, output_path, arch_label
     """
     n = len(results)
 
-    sst_norm  = mcolors.Normalize(ranges['sst_vmin'],    ranges['sst_vmax'])
-    sst_enorm = mcolors.TwoSlopeNorm(vcenter=0,
-                                     vmin=-ranges['sst_err_lim'],
-                                     vmax= ranges['sst_err_lim'])
-    sss_norm  = mcolors.Normalize(ranges['sss_vmin'],    ranges['sss_vmax'])
-    sss_enorm = mcolors.TwoSlopeNorm(vcenter=0,
-                                     vmin=-ranges['sss_err_lim'],
-                                     vmax= ranges['sss_err_lim'])
+    sst_norm = mcolors.Normalize(ranges["sst_vmin"], ranges["sst_vmax"])
+    sst_enorm = mcolors.TwoSlopeNorm(
+        vcenter=0, vmin=-ranges["sst_err_lim"], vmax=ranges["sst_err_lim"]
+    )
+    sss_norm = mcolors.Normalize(ranges["sss_vmin"], ranges["sss_vmax"])
+    sss_enorm = mcolors.TwoSlopeNorm(
+        vcenter=0, vmin=-ranges["sss_err_lim"], vmax=ranges["sss_err_lim"]
+    )
 
     # column order: SST truth, SST pred, SST err, SSS truth, SSS pred, SSS err
     col_cmaps = [_SST_CMAP, _SST_CMAP, _ERR_CMAP, _SSS_CMAP, _SSS_CMAP, _ERR_CMAP]
-    col_norms = [sst_norm,  sst_norm,  sst_enorm, sss_norm,  sss_norm,  sss_enorm]
+    col_norms = [sst_norm, sst_norm, sst_enorm, sss_norm, sss_norm, sss_enorm]
 
     fig = plt.figure(figsize=(18, 3.6 * n + 1.4))
-    gs  = GridSpec(n + 1, 6,
-                   height_ratios=[1] * n + [0.06],
-                   hspace=0.12, wspace=0.07,
-                   top=0.91, bottom=0.08, left=0.08, right=0.99)
+    gs = GridSpec(
+        n + 1,
+        6,
+        height_ratios=[1] * n + [0.06],
+        hspace=0.12,
+        wspace=0.07,
+        top=0.91,
+        bottom=0.08,
+        left=0.08,
+        right=0.99,
+    )
 
     # --- map axes ---
     axes = []
@@ -685,50 +755,74 @@ def build_figure(results, season_labels, ranges, config, output_path, arch_label
 
     # --- draw panels ---
     for r, res in enumerate(results):
-        lons, lats = res['lons'], res['lats']
+        lons, lats = res["lons"], res["lats"]
         panels = [
-            res['sst_truth'], res['sst_pred'], res['sst_err'],
-            res['sss_truth'], res['sss_pred'], res['sss_err'],
+            res["sst_truth"],
+            res["sst_pred"],
+            res["sst_err"],
+            res["sss_truth"],
+            res["sss_pred"],
+            res["sss_err"],
         ]
         for c, (data, cmap, norm) in enumerate(zip(panels, col_cmaps, col_norms)):
             draw_panel(axes[r][c], data, lons, lats, cmap, norm)
 
     # --- RMSE / MAE annotations on error panels (cols 2 and 5) ---
     for r, res in enumerate(results):
-        for err_arr, col in [(res['sst_err'], 2), (res['sss_err'], 5)]:
+        for err_arr, col in [(res["sst_err"], 2), (res["sss_err"], 5)]:
             rmse, mae = _error_metrics(err_arr)
-            unit = '°C' if col == 2 else 'psu'
+            unit = "°C" if col == 2 else "psu"
             axes[r][col].text(
-                0.03, 0.97,
-                f'RMSE={rmse:.3f} {unit}\nMAE ={mae:.3f} {unit}',
+                0.03,
+                0.97,
+                f"RMSE={rmse:.3f} {unit}\nMAE ={mae:.3f} {unit}",
                 transform=axes[r][col].transAxes,
-                ha='left', va='top', fontsize=7, fontfamily='monospace',
-                bbox=dict(facecolor='white', alpha=0.65, edgecolor='none', pad=2),
+                ha="left",
+                va="top",
+                fontsize=7,
+                fontfamily="monospace",
+                bbox=dict(facecolor="white", alpha=0.65, edgecolor="none", pad=2),
             )
 
     # --- column sub-headers (above first row only) ---
-    for c, title in enumerate(['GLORYS', arch_label, 'Error',
-                                'GLORYS', arch_label, 'Error']):
+    for c, title in enumerate(
+        ["GLORYS", arch_label, "Error", "GLORYS", arch_label, "Error"]
+    ):
         axes[0][c].annotate(
-            title, xy=(0.5, 1.04), xycoords='axes fraction',
-            ha='center', va='bottom', fontsize=9, fontweight='bold',
+            title,
+            xy=(0.5, 1.04),
+            xycoords="axes fraction",
+            ha="center",
+            va="bottom",
+            fontsize=9,
+            fontweight="bold",
             annotation_clip=False,
         )
 
     # --- group headers (SST / SSS) above middle column of each group ---
-    for col_idx, label in [(1, 'SST  (°C)'), (4, 'SSS  (psu)')]:
+    for col_idx, label in [(1, "SST  (°C)"), (4, "SSS  (psu)")]:
         axes[0][col_idx].annotate(
-            label, xy=(0.5, 1.18), xycoords='axes fraction',
-            ha='center', va='bottom', fontsize=11, fontweight='bold',
+            label,
+            xy=(0.5, 1.18),
+            xycoords="axes fraction",
+            ha="center",
+            va="bottom",
+            fontsize=11,
+            fontweight="bold",
             annotation_clip=False,
         )
 
     # --- season labels on the left of each row (vertical, bottom-to-top) ---
     for r, (res, label) in enumerate(zip(results, season_labels)):
         axes[r][0].text(
-            -0.14, 0.5, f'{label}  ({res["pred_date"]})',
+            -0.14,
+            0.5,
+            f"{label}  ({res['pred_date']})",
             transform=axes[r][0].transAxes,
-            ha='center', va='center', fontsize=9, fontweight='bold',
+            ha="center",
+            va="center",
+            fontsize=9,
+            fontweight="bold",
             rotation=90,
         )
 
@@ -739,26 +833,36 @@ def build_figure(results, season_labels, ranges, config, output_path, arch_label
     cax_sss_e = fig.add_subplot(gs[n, 5])
 
     for sm, cax, label in [
-        (plt.cm.ScalarMappable(cmap=_SST_CMAP, norm=sst_norm),  cax_sst_f, 'SST (°C)'),
-        (plt.cm.ScalarMappable(cmap=_ERR_CMAP,  norm=sst_enorm), cax_sst_e, 'Error (°C)'),
-        (plt.cm.ScalarMappable(cmap=_SSS_CMAP,  norm=sss_norm),  cax_sss_f, 'SSS (psu)'),
-        (plt.cm.ScalarMappable(cmap=_ERR_CMAP,  norm=sss_enorm), cax_sss_e, 'Error (psu)'),
+        (plt.cm.ScalarMappable(cmap=_SST_CMAP, norm=sst_norm), cax_sst_f, "SST (°C)"),
+        (
+            plt.cm.ScalarMappable(cmap=_ERR_CMAP, norm=sst_enorm),
+            cax_sst_e,
+            "Error (°C)",
+        ),
+        (plt.cm.ScalarMappable(cmap=_SSS_CMAP, norm=sss_norm), cax_sss_f, "SSS (psu)"),
+        (
+            plt.cm.ScalarMappable(cmap=_ERR_CMAP, norm=sss_enorm),
+            cax_sss_e,
+            "Error (psu)",
+        ),
     ]:
         sm.set_array([])
-        fig.colorbar(sm, cax=cax, orientation='horizontal', label=label)
+        fig.colorbar(sm, cax=cax, orientation="horizontal", label=label)
 
     fig.suptitle(
-        f'One-day-ahead SST and SSS forecasts — {arch_label} Model',
-        fontsize=12, fontweight='bold', y=0.965,
+        f"One-day-ahead SST and SSS forecasts — {arch_label} Model",
+        fontsize=12,
+        fontweight="bold",
+        y=0.965,
     )
 
-    for ext in ('pdf', 'png'):
-        path = f'{output_path}.{ext}'
-        fig.savefig(path, dpi=300 if ext == 'png' else None, bbox_inches='tight')
-        print(f'Saved: {path}')
+    for ext in ("pdf", "png"):
+        path = f"{output_path}.{ext}"
+        fig.savefig(path, dpi=300 if ext == "png" else None, bbox_inches="tight")
+        print(f"Saved: {path}")
 
     plt.close(fig)
-    return f'{output_path}.pdf'
+    return f"{output_path}.pdf"
 
 
 def main():
@@ -766,66 +870,73 @@ def main():
 
     Example:
         >>> # run from project root:
-        >>> # python src/visualization/plot_seasonal_forecast.py --config_file afno_bob_surf_e06p1.yaml
+        >>> # python src/visualization/plot_seasonal_forecast.py --config_file afno_bob_surf_e14.yaml
     """
     args = parse_args()
 
-    dates         = [d.strip() for d in args.dates.split(',')]
-    season_labels = [s.strip() for s in args.season_labels.split(',')]
+    dates = [d.strip() for d in args.dates.split(",")]
+    season_labels = [s.strip() for s in args.season_labels.split(",")]
 
     if len(dates) != len(season_labels):
         raise ValueError(
-            f'--dates has {len(dates)} items but --season_labels has {len(season_labels)}'
+            f"--dates has {len(dates)} items but --season_labels has {len(season_labels)}"
         )
 
-    print('=== Loading configuration ===')
+    print("=== Loading configuration ===")
     config = load_config(args.config_file)
 
     device_str = args.device or config.device
     device = torch.device(
-        device_str if torch.cuda.is_available() or 'cpu' in device_str else 'cpu'
+        device_str if torch.cuda.is_available() or "cpu" in device_str else "cpu"
     )
-    print(f'Device: {device}')
+    print(f"Device: {device}")
 
     arch = _detect_arch(config)
-    arch_label = model_display_name(config.name) if config.name in _NAME_MAP \
-        else {'afno': 'AFNO', 'tfno': 'TFNO'}.get(arch, arch.upper())
-    print(f'Architecture: {arch_label}')
+    arch_label = (
+        model_display_name(config.name)
+        if config.name in _NAME_MAP
+        else {"afno": "AFNO", "tfno": "TFNO"}.get(arch, arch.upper())
+    )
+    print(f"Architecture: {arch_label}")
 
-    model_path = args.model_path or f'{config.results.model_dir}/{config.name}.pth'
+    model_path = args.model_path or f"{config.results.model_dir}/{config.name}.pth"
     if not Path(model_path).exists():
-        raise FileNotFoundError(f'Model weights not found: {model_path}')
-    print(f'=== Loading model: {model_path} ===')
+        raise FileNotFoundError(f"Model weights not found: {model_path}")
+    print(f"=== Loading model: {model_path} ===")
     model = load_model(config, model_path, device)
 
-    print('=== Loading normalisation statistics ===')
+    print("=== Loading normalisation statistics ===")
     mean, variance = load_norm_stats(config)
 
-    print('=== Opening datasets ===')
+    print("=== Opening datasets ===")
     data_dir = Path(config.data.data_dir)
-    ocean_ds = xr.open_dataset(data_dir / f'{config.data.file_prefix}.nc')
-    atm_ds   = xr.open_dataset(data_dir / f'{config.data.file_prefix_atm}.nc')
+    ocean_ds = xr.open_dataset(data_dir / f"{config.data.file_prefix}.nc")
+    atm_ds = xr.open_dataset(data_dir / f"{config.data.file_prefix_atm}.nc")
 
-    print('=== Running seasonal forecasts ===')
+    print("=== Running seasonal forecasts ===")
     results = run_season_forecasts(
         config, model, dates, ocean_ds, atm_ds, mean, variance, device
     )
 
     sst_range = (
-        tuple(float(v) for v in args.sst_range.split(',')) if args.sst_range else None
+        tuple(float(v) for v in args.sst_range.split(",")) if args.sst_range else None
     )
     sss_range = (
-        tuple(float(v) for v in args.sss_range.split(',')) if args.sss_range else None
+        tuple(float(v) for v in args.sss_range.split(",")) if args.sss_range else None
     )
     ranges = compute_color_ranges(results, sst_range=sst_range, sss_range=sss_range)
 
-    output_path = args.output or f'{config.results.plot_dir}/{config.name}_seasonal_forecast'
+    output_path = (
+        args.output or f"{config.results.plot_dir}/{config.name}_seasonal_forecast"
+    )
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
 
-    print('=== Building figure ===')
-    build_figure(results, season_labels, ranges, config, output_path, arch_label=arch_label)
-    print('=== Done ===')
+    print("=== Building figure ===")
+    build_figure(
+        results, season_labels, ranges, config, output_path, arch_label=arch_label
+    )
+    print("=== Done ===")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

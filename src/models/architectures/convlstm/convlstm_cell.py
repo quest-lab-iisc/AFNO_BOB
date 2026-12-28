@@ -1,29 +1,3 @@
-"""Convolutional LSTM cell for spatiotemporal sequence modelling.
-
-Implements the ConvLSTM cell from Shi et al. (2015), replacing the fully-connected
-gates of a standard LSTM with 2-D convolutions so that spatial structure is
-preserved across time steps.
-
-Inputs:
-    x (torch.Tensor): Current-step feature map (B, in_channels, H, W).
-    h_prev (torch.Tensor): Previous hidden state (B, hidden_channels, H, W).
-    c_prev (torch.Tensor): Previous cell state (B, hidden_channels, H, W).
-
-Outputs:
-    h (torch.Tensor): Updated hidden state (B, hidden_channels, H, W).
-    c (torch.Tensor): Updated cell state (B, hidden_channels, H, W).
-
-Example:
-    >>> cell = ConvLSTMCell(in_channels=128, hidden_channels=128, kernel_size=3)
-    >>> B, H, W = 2, 224, 224
-    >>> x = torch.randn(B, 128, H, W)
-    >>> h = torch.zeros(B, 128, H, W)
-    >>> c = torch.zeros(B, 128, H, W)
-    >>> h_new, c_new = cell(x, h, c)
-    >>> h_new.shape
-    torch.Size([2, 128, 224, 224])
-"""
-
 import torch
 import torch.nn as nn
 
@@ -52,14 +26,18 @@ class ConvLSTMCell(nn.Module):
         torch.Size([2, 128, 32, 32])
     """
 
-    def __init__(self, in_channels: int, hidden_channels: int,
-                 kernel_size: int = 3, bias: bool = True) -> None:
+    def __init__(
+        self,
+        in_channels: int,
+        hidden_channels: int,
+        kernel_size: int = 3,
+        bias: bool = True,
+    ) -> None:
         """Initialise gates convolution with same-padding."""
         super().__init__()
-        self.in_channels     = in_channels
+        self.in_channels = in_channels
         self.hidden_channels = hidden_channels
         padding = kernel_size // 2
-        # All four gates (i, f, g, o) computed in a single convolution
         self.conv = nn.Conv2d(
             in_channels + hidden_channels,
             4 * hidden_channels,
@@ -68,9 +46,9 @@ class ConvLSTMCell(nn.Module):
             bias=bias,
         )
 
-    def forward(self, x: torch.Tensor,
-                h_prev: torch.Tensor,
-                c_prev: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    def forward(
+        self, x: torch.Tensor, h_prev: torch.Tensor, c_prev: torch.Tensor
+    ) -> tuple[torch.Tensor, torch.Tensor]:
         """Compute one ConvLSTM time step.
 
         Args:
@@ -88,20 +66,19 @@ class ConvLSTMCell(nn.Module):
             ...             torch.zeros(1, 64, 8, 8))
         """
         combined = torch.cat([x, h_prev], dim=1)
-        gates    = self.conv(combined)
+        gates = self.conv(combined)
         i_gate, f_gate, g_gate, o_gate = gates.chunk(4, dim=1)
-
         i = torch.sigmoid(i_gate)
         f = torch.sigmoid(f_gate)
         g = torch.tanh(g_gate)
         o = torch.sigmoid(o_gate)
-
         c = f * c_prev + i * g
         h = o * torch.tanh(c)
-        return h, c
+        return (h, c)
 
-    def init_hidden(self, batch_size: int, height: int, width: int,
-                    device: torch.device) -> tuple[torch.Tensor, torch.Tensor]:
+    def init_hidden(
+        self, batch_size: int, height: int, width: int, device: torch.device
+    ) -> tuple[torch.Tensor, torch.Tensor]:
         """Return zero-initialised (h, c) for the start of a new sequence.
 
         Args:
@@ -120,5 +97,4 @@ class ConvLSTMCell(nn.Module):
             torch.Size([4, 64, 224, 224])
         """
         shape = (batch_size, self.hidden_channels, height, width)
-        return (torch.zeros(shape, device=device),
-                torch.zeros(shape, device=device))
+        return (torch.zeros(shape, device=device), torch.zeros(shape, device=device))

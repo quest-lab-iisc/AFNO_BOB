@@ -1,6 +1,7 @@
 """
 Multi-Layer Perceptron
 """
+
 import torch.nn as nn
 
 
@@ -8,6 +9,7 @@ class MLP(nn.Module):
     """
     MLP with GELU activation and dropout
     """
+
     def __init__(self, config, act_layer=nn.GELU):
         super().__init__()
         self.fc1 = nn.Linear(config.mlp.in_features, config.mlp.hidden_features)

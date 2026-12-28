@@ -1,4 +1,4 @@
-# Pinned versions used to produce the results in the paper (Python 3.12, CUDA 12.4).
+# Python 3.12. See requirements-paper.txt for the historical experiment versions.
 # Install PyTorch for your CUDA version first if needed: https://pytorch.org/get-started/locally/
 torch==2.6.0
 neuraloperator==2.0.0
@@ -19,7 +19,7 @@ matplotlib==3.10.8
 seaborn==0.13.2
 cmocean==4.0.3
 cartopy==0.25.0
-Pillow==12.0.0
+Pillow==13.0.0
 tqdm==4.67.1
 # Data download (only needed to fetch the input data)
 copernicusmarine
@@ -28,4 +28,8 @@ cfgrib==0.9.15.1
 eccodes==2.47.0
 # Optional: experiment tracking and tests
 wandb==0.23.1
-pytest==9.0.2
+pytest==9.0.3
+
+scikit-image
+fvcore
+requests

@@ -1,6 +1,7 @@
 """
 Inference utilities for postprocessing and metrics
 """
+
 import numpy as np
 import torch
 from scipy.stats import pearsonr
@@ -20,18 +21,21 @@ def postprocess_ocean_variable(data, mean, variable):
     Returns:
         Postprocessed data in original units and resolution
     """
-    if variable in ['thetao', 'so'] and mean is not None:
+    if variable in ["thetao", "so"] and mean is not None:
         # Convert to 2D arrays
         data_2d = data.squeeze()  # (224, 224)
         mean_2d = mean.squeeze()  # (H_orig, W_orig)
 
         # Interpolate data to match mean's original resolution
-        data_tensor = torch.tensor(data_2d).unsqueeze(0).unsqueeze(0).float()  # (1, 1, 224, 224)
+        data_tensor = (
+            torch.tensor(data_2d).unsqueeze(0).unsqueeze(0).float()
+        )  # (1, 1, 224, 224)
         target_size = mean_2d.shape  # (H_orig, W_orig)
 
         # Interpolate to original resolution
-        data_interp = F.interpolate(data_tensor, size=target_size,
-                                    mode='bilinear', align_corners=False)
+        data_interp = F.interpolate(
+            data_tensor, size=target_size, mode="bilinear", align_corners=False
+        )
         data_interp = data_interp.squeeze(0).squeeze(0).numpy()  # (H_orig, W_orig)
 
         # Add mean back (reverse normalization)
@@ -48,8 +52,9 @@ def postprocess_ocean_variable(data, mean, variable):
 
         if data_2d.shape != target_size:
             data_tensor = torch.tensor(data_2d).unsqueeze(0).unsqueeze(0).float()
-            data_tensor = F.interpolate(data_tensor, size=target_size,
-                                       mode='bilinear', align_corners=False)
+            data_tensor = F.interpolate(
+                data_tensor, size=target_size, mode="bilinear", align_corners=False
+            )
             data = data_tensor.squeeze().numpy()
         else:
             data = data_2d
@@ -95,12 +100,7 @@ def compute_metrics(prediction, ground_truth, mask=None):
     else:
         pearson_corr = np.nan
 
-    metrics = {
-        'rmse': rmse,
-        'mae': mae,
-        'r2': r2,
-        'pearson': pearson_corr
-    }
+    metrics = {"rmse": rmse, "mae": mae, "r2": r2, "pearson": pearson_corr}
 
     return metrics
 
@@ -113,7 +113,7 @@ def save_metrics_to_file(metrics_dict, save_path):
         metrics_dict: Dictionary with variable names as keys and metrics as values
         save_path: Path to save the metrics file
     """
-    with open(save_path, 'w') as f:
+    with open(save_path, "w") as f:
         f.write("=" * 60 + "\n")
         f.write("INFERENCE METRICS\n")
         f.write("=" * 60 + "\n\n")

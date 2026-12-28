@@ -75,6 +75,7 @@ MEMBERS = [str(n) for n in range(1, 51)]
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def parse_dates(dates_str: str) -> list[datetime]:
     """Parse a comma-separated list of dd-mm-yyyy date strings.
 
@@ -163,8 +164,10 @@ def outfile_name(year: str, month: str, ensemble: bool = False) -> str:
 # Download functions
 # ---------------------------------------------------------------------------
 
-def download_dates(client, year: str, month: str, days: list[str],
-                   outfile: str) -> None:
+
+def download_dates(
+    client, year: str, month: str, days: list[str], outfile: str
+) -> None:
     """Download TIGGE control forecast for specific days to a GRIB file.
 
     Args:
@@ -184,25 +187,28 @@ def download_dates(client, year: str, month: str, days: list[str],
     """
     label = month_label(month)
     days_fmt = ", ".join(f"{year}-{month}-{d}" for d in days)
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"Downloading {label} {year} [control]  days: {days_fmt}")
     print(f"Output : {outfile}")
     print(f"Started: {datetime.now():%Y-%m-%d %H:%M:%S}")
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
 
-    result = client.retrieve("tigge-forecasts", {
-        "origin"       : "ecmwf",
-        "year"         : year,
-        "month"        : month,
-        "day"          : days,
-        "time"         : "00:00",
-        "level_type"   : "single_level",
-        "variable"     : VARIABLES,
-        "forecast_type": "control_forecast",
-        "leadtime_hour": LEADTIME_HOURS,
-        "data_format"  : "grib",
-        "area"         : AREA,
-    })
+    result = client.retrieve(
+        "tigge-forecasts",
+        {
+            "origin": "ecmwf",
+            "year": year,
+            "month": month,
+            "day": days,
+            "time": "00:00",
+            "level_type": "single_level",
+            "variable": VARIABLES,
+            "forecast_type": "control_forecast",
+            "leadtime_hour": LEADTIME_HOURS,
+            "data_format": "grib",
+            "area": AREA,
+        },
+    )
     result.download(outfile)
 
     p = Path(outfile)
@@ -210,8 +216,9 @@ def download_dates(client, year: str, month: str, days: list[str],
     print(f"Done   : {p.name}  ({size_mb:.0f} MB)  [{datetime.now():%H:%M:%S}]")
 
 
-def download_ensemble_dates(client, year: str, month: str, days: list[str],
-                            outfile: str) -> None:
+def download_ensemble_dates(
+    client, year: str, month: str, days: list[str], outfile: str
+) -> None:
     """Download TIGGE 50-member perturbed ensemble for specific days.
 
     Args:
@@ -232,26 +239,29 @@ def download_ensemble_dates(client, year: str, month: str, days: list[str],
     """
     label = month_label(month)
     days_fmt = ", ".join(f"{year}-{month}-{d}" for d in days)
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"Downloading {label} {year} [ensemble, 50 members]  days: {days_fmt}")
     print(f"Output : {outfile}")
     print(f"Started: {datetime.now():%Y-%m-%d %H:%M:%S}")
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
 
-    result = client.retrieve("tigge-forecasts", {
-        "origin"       : "ecmwf",
-        "year"         : year,
-        "month"        : month,
-        "day"          : days,
-        "time"         : "00:00",
-        "level_type"   : "single_level",
-        "variable"     : VARIABLES,
-        "forecast_type": "perturbed_forecast",
-        "number"       : MEMBERS,
-        "leadtime_hour": LEADTIME_HOURS,
-        "data_format"  : "grib",
-        "area"         : AREA,
-    })
+    result = client.retrieve(
+        "tigge-forecasts",
+        {
+            "origin": "ecmwf",
+            "year": year,
+            "month": month,
+            "day": days,
+            "time": "00:00",
+            "level_type": "single_level",
+            "variable": VARIABLES,
+            "forecast_type": "perturbed_forecast",
+            "number": MEMBERS,
+            "leadtime_hour": LEADTIME_HOURS,
+            "data_format": "grib",
+            "area": AREA,
+        },
+    )
     result.download(outfile)
 
     p = Path(outfile)
@@ -280,13 +290,16 @@ def check_credentials():
         print("       url: https://ecds.ecmwf.int/api")
         print("       key: YOUR_API_KEY")
         print("  3. Accept the TIGGE licence at:")
-        print("     https://ecds.ecmwf.int/datasets/tigge-forecasts?tab=download#manage-licences")
+        print(
+            "     https://ecds.ecmwf.int/datasets/tigge-forecasts?tab=download#manage-licences"
+        )
         sys.exit(1)
 
 
 # ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
+
 
 def main():
     """Download TIGGE forecasts for user-specified dates.
@@ -310,12 +323,14 @@ def main():
     """
     parser = argparse.ArgumentParser(description="Download TIGGE ECMWF forecasts")
     parser.add_argument(
-        "--dates", required=True,
+        "--dates",
+        required=True,
         help="Comma-separated initialisation dates in dd-mm-yyyy format, "
-             "e.g. 14-01-2020,14-10-2020",
+        "e.g. 14-01-2020,14-10-2020",
     )
     parser.add_argument(
-        "--ensemble", action="store_true",
+        "--ensemble",
+        action="store_true",
         help="Download 50-member perturbed ensemble instead of control forecast",
     )
     args = parser.parse_args()
@@ -340,8 +355,10 @@ def main():
             ens_file = str(OUTPUT_DIR / outfile_name(year, month, ensemble=True))
             if Path(ens_file).exists():
                 size_mb = Path(ens_file).stat().st_size / 1e6
-                print(f"\nSkipping ensemble {month_label(month)} {year}: "
-                      f"{Path(ens_file).name} exists ({size_mb:.0f} MB) — delete to re-download")
+                print(
+                    f"\nSkipping ensemble {month_label(month)} {year}: "
+                    f"{Path(ens_file).name} exists ({size_mb:.0f} MB) — delete to re-download"
+                )
             else:
                 download_ensemble_dates(client, year, month, days, ens_file)
             downloaded.append(ens_file)
@@ -350,13 +367,15 @@ def main():
             cf_file = str(OUTPUT_DIR / outfile_name(year, month, ensemble=False))
             if Path(cf_file).exists():
                 size_mb = Path(cf_file).stat().st_size / 1e6
-                print(f"\nSkipping control {month_label(month)} {year}: "
-                      f"{Path(cf_file).name} exists ({size_mb:.0f} MB) — delete to re-download")
+                print(
+                    f"\nSkipping control {month_label(month)} {year}: "
+                    f"{Path(cf_file).name} exists ({size_mb:.0f} MB) — delete to re-download"
+                )
             else:
                 download_dates(client, year, month, days, cf_file)
             downloaded.append(cf_file)
 
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print("All downloads complete.")
     print(f"Files written to {OUTPUT_DIR}:")
     for f in downloaded:

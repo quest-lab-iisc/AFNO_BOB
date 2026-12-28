@@ -1,0 +1,728 @@
+AFNO_BoB_Surf_E13/forecast_metrics_combined.txt
+    RMSE:              0.119179
+    Pearson Corr:      0.982076
+    RMSE:              0.207823
+    Pearson Corr:      0.996680
+    RMSE:              0.050399
+    Pearson Corr:      0.976135
+    RMSE:              0.050282
+    Pearson Corr:      0.973414
+    RMSE:              0.014038
+    Pearson Corr:      0.990940
+    RMSE:              0.166090
+    Pearson Corr:      0.966065
+    RMSE:              0.297650
+    Pearson Corr:      0.993398
+    RMSE:              0.074428
+    Pearson Corr:      0.946553
+    RMSE:              0.073664
+    Pearson Corr:      0.941506
+    RMSE:              0.020218
+    Pearson Corr:      0.981401
+    RMSE:              0.205628
+    Pearson Corr:      0.949084
+    RMSE:              0.389358
+    Pearson Corr:      0.988694
+    RMSE:              0.092619
+    Pearson Corr:      0.916141
+    RMSE:              0.092043
+    Pearson Corr:      0.908176
+    RMSE:              0.025603
+    Pearson Corr:      0.969543
+    RMSE:              0.240194
+    Pearson Corr:      0.932504
+    RMSE:              0.478023
+    Pearson Corr:      0.983020
+    RMSE:              0.107676
+    Pearson Corr:      0.887120
+    RMSE:              0.107953
+    Pearson Corr:      0.875360
+    RMSE:              0.030298
+    Pearson Corr:      0.956871
+    RMSE:              0.271111
+    Pearson Corr:      0.916800
+    RMSE:              0.564151
+    Pearson Corr:      0.976851
+    RMSE:              0.121015
+    Pearson Corr:      0.858840
+    RMSE:              0.121714
+    Pearson Corr:      0.843721
+    RMSE:              0.034411
+    Pearson Corr:      0.944024
+    RMSE:              0.300537
+    Pearson Corr:      0.901491
+    RMSE:              0.652888
+    Pearson Corr:      0.969566
+    RMSE:              0.133958
+    Pearson Corr:      0.830505
+    RMSE:              0.135038
+    Pearson Corr:      0.811457
+    RMSE:              0.038166
+    Pearson Corr:      0.931141
+    RMSE:              0.331080
+    Pearson Corr:      0.886708
+    RMSE:              0.752304
+    Pearson Corr:      0.960352
+    RMSE:              0.147970
+    Pearson Corr:      0.802416
+    RMSE:              0.149926
+    Pearson Corr:      0.779997
+    RMSE:              0.041898
+    Pearson Corr:      0.917716
+    RMSE:              0.364216
+    Pearson Corr:      0.872577
+    RMSE:              0.869209
+    Pearson Corr:      0.951727
+    RMSE:              0.164078
+    Pearson Corr:      0.774572
+    RMSE:              0.166947
+    Pearson Corr:      0.749975
+    RMSE:              0.046034
+    Pearson Corr:      0.903490
+    RMSE:              0.404224
+    Pearson Corr:      0.858393
+    RMSE:              1.009447
+    Pearson Corr:      0.943164
+    RMSE:              0.184686
+    Pearson Corr:      0.747731
+    RMSE:              0.186319
+    Pearson Corr:      0.720508
+    RMSE:              0.050785
+    Pearson Corr:      0.888919
+AFNO_BoB_Surf_E14/forecast_metrics_combined.txt
+    RMSE:              0.130880
+    Pearson Corr:      0.978523
+    RMSE:              0.232808
+    Pearson Corr:      0.995877
+    RMSE:              0.061092
+    Pearson Corr:      0.964819
+    RMSE:              0.059832
+    Pearson Corr:      0.962728
+    RMSE:              0.016287
+    Pearson Corr:      0.988983
+    RMSE:              0.176507
+    Pearson Corr:      0.961615
+    RMSE:              0.326001
+    Pearson Corr:      0.992133
+    RMSE:              0.081601
+    Pearson Corr:      0.935706
+    RMSE:              0.080359
+    Pearson Corr:      0.931544
+    RMSE:              0.023312
+    Pearson Corr:      0.979075
+    RMSE:              0.211014
+    Pearson Corr:      0.946001
+    RMSE:              0.404901
+    Pearson Corr:      0.987953
+    RMSE:              0.094860
+    Pearson Corr:      0.910770
+    RMSE:              0.094499
+    Pearson Corr:      0.902757
+    RMSE:              0.029107
+    Pearson Corr:      0.968323
+    RMSE:              0.238310
+    Pearson Corr:      0.931944
+    RMSE:              0.471490
+    Pearson Corr:      0.983697
+    RMSE:              0.105066
+    Pearson Corr:      0.888726
+    RMSE:              0.105406
+    Pearson Corr:      0.876405
+    RMSE:              0.034079
+    Pearson Corr:      0.957325
+    RMSE:              0.260770
+    Pearson Corr:      0.919443
+    RMSE:              0.527983
+    Pearson Corr:      0.979566
+    RMSE:              0.113841
+    Pearson Corr:      0.867691
+    RMSE:              0.114606
+    Pearson Corr:      0.851141
+    RMSE:              0.038418
+    Pearson Corr:      0.946551
+    RMSE:              0.279566
+    Pearson Corr:      0.908329
+    RMSE:              0.576162
+    Pearson Corr:      0.975688
+    RMSE:              0.121492
+    Pearson Corr:      0.847538
+    RMSE:              0.122529
+    Pearson Corr:      0.826978
+    RMSE:              0.042231
+    Pearson Corr:      0.936409
+    RMSE:              0.295269
+    Pearson Corr:      0.898589
+    RMSE:              0.617433
+    Pearson Corr:      0.972140
+    RMSE:              0.128016
+    Pearson Corr:      0.828881
+    RMSE:              0.129260
+    Pearson Corr:      0.804618
+    RMSE:              0.045620
+    Pearson Corr:      0.926947
+    RMSE:              0.308465
+    Pearson Corr:      0.890113
+    RMSE:              0.652950
+    Pearson Corr:      0.968935
+    RMSE:              0.133720
+    Pearson Corr:      0.811349
+    RMSE:              0.135018
+    Pearson Corr:      0.784030
+    RMSE:              0.048686
+    Pearson Corr:      0.918102
+    RMSE:              0.319794
+    Pearson Corr:      0.882693
+    RMSE:              0.683945
+    Pearson Corr:      0.966045
+    RMSE:              0.138688
+    Pearson Corr:      0.795136
+    RMSE:              0.140041
+    Pearson Corr:      0.764831
+    RMSE:              0.051506
+    Pearson Corr:      0.909703
+FNO_BoB_Surf_E03/forecast_metrics_combined.txt
+    RMSE:              0.127235
+    Pearson Corr:      0.979760
+    RMSE:              0.241504
+    Pearson Corr:      0.995552
+    RMSE:              0.060773
+    Pearson Corr:      0.965132
+    RMSE:              0.061898
+    Pearson Corr:      0.959840
+    RMSE:              0.014918
+    Pearson Corr:      0.990636
+    RMSE:              0.184189
+    Pearson Corr:      0.958365
+    RMSE:              0.355026
+    Pearson Corr:      0.990539
+    RMSE:              0.086559
+    Pearson Corr:      0.926603
+    RMSE:              0.087246
+    Pearson Corr:      0.917539
+    RMSE:              0.022909
+    Pearson Corr:      0.977914
+    RMSE:              0.224510
+    Pearson Corr:      0.938803
+    RMSE:              0.442235
+    Pearson Corr:      0.985436
+    RMSE:              0.103070
+    Pearson Corr:      0.893716
+    RMSE:              0.103066
+    Pearson Corr:      0.881470
+    RMSE:              0.029065
+    Pearson Corr:      0.963966
+    RMSE:              0.254814
+    Pearson Corr:      0.921771
+    RMSE:              0.510731
+    Pearson Corr:      0.980717
+    RMSE:              0.114814
+    Pearson Corr:      0.866097
+    RMSE:              0.114934
+    Pearson Corr:      0.849832
+    RMSE:              0.034101
+    Pearson Corr:      0.949763
+    RMSE:              0.279113
+    Pearson Corr:      0.906780
+    RMSE:              0.567005
+    Pearson Corr:      0.976410
+    RMSE:              0.124320
+    Pearson Corr:      0.840980
+    RMSE:              0.124783
+    Pearson Corr:      0.820273
+    RMSE:              0.038402
+    Pearson Corr:      0.935663
+    RMSE:              0.299262
+    Pearson Corr:      0.893471
+    RMSE:              0.615135
+    Pearson Corr:      0.972455
+    RMSE:              0.132657
+    Pearson Corr:      0.817199
+    RMSE:              0.133331
+    Pearson Corr:      0.792265
+    RMSE:              0.042109
+    Pearson Corr:      0.922121
+    RMSE:              0.316299
+    Pearson Corr:      0.881630
+    RMSE:              0.657644
+    Pearson Corr:      0.968773
+    RMSE:              0.140126
+    Pearson Corr:      0.794612
+    RMSE:              0.140899
+    Pearson Corr:      0.765820
+    RMSE:              0.045349
+    Pearson Corr:      0.909157
+    RMSE:              0.330976
+    Pearson Corr:      0.871061
+    RMSE:              0.695754
+    Pearson Corr:      0.965317
+    RMSE:              0.147014
+    Pearson Corr:      0.772538
+    RMSE:              0.147677
+    Pearson Corr:      0.740794
+    RMSE:              0.048255
+    Pearson Corr:      0.896678
+    RMSE:              0.343933
+    Pearson Corr:      0.861435
+    RMSE:              0.730452
+    Pearson Corr:      0.962047
+    RMSE:              0.153372
+    Pearson Corr:      0.751158
+    RMSE:              0.153884
+    Pearson Corr:      0.716776
+    RMSE:              0.050906
+    Pearson Corr:      0.884564
+FNO_BoB_Surf_E04/forecast_metrics_combined.txt
+    RMSE:              0.130319
+    Pearson Corr:      0.979200
+    RMSE:              0.252983
+    Pearson Corr:      0.995225
+    RMSE:              0.069345
+    Pearson Corr:      0.954866
+    RMSE:              0.070193
+    Pearson Corr:      0.948930
+    RMSE:              0.064658
+    Pearson Corr:      0.946458
+    RMSE:              0.188154
+    Pearson Corr:      0.957541
+    RMSE:              0.373507
+    Pearson Corr:      0.989801
+    RMSE:              0.095009
+    Pearson Corr:      0.912154
+    RMSE:              0.095041
+    Pearson Corr:      0.903450
+    RMSE:              0.065779
+    Pearson Corr:      0.936704
+    RMSE:              0.228389
+    Pearson Corr:      0.938264
+    RMSE:              0.462182
+    Pearson Corr:      0.984518
+    RMSE:              0.110286
+    Pearson Corr:      0.878138
+    RMSE:              0.109585
+    Pearson Corr:      0.866259
+    RMSE:              0.067317
+    Pearson Corr:      0.925303
+    RMSE:              0.258313
+    Pearson Corr:      0.921806
+    RMSE:              0.529276
+    Pearson Corr:      0.979835
+    RMSE:              0.121304
+    Pearson Corr:      0.849641
+    RMSE:              0.120484
+    Pearson Corr:      0.834203
+    RMSE:              0.068724
+    Pearson Corr:      0.914516
+    RMSE:              0.282043
+    Pearson Corr:      0.907637
+    RMSE:              0.582713
+    Pearson Corr:      0.975716
+    RMSE:              0.130436
+    Pearson Corr:      0.823433
+    RMSE:              0.129692
+    Pearson Corr:      0.804231
+    RMSE:              0.070034
+    Pearson Corr:      0.904100
+    RMSE:              0.301586
+    Pearson Corr:      0.895302
+    RMSE:              0.627093
+    Pearson Corr:      0.972066
+    RMSE:              0.138280
+    Pearson Corr:      0.798973
+    RMSE:              0.137546
+    Pearson Corr:      0.776163
+    RMSE:              0.071324
+    Pearson Corr:      0.893721
+    RMSE:              0.317972
+    Pearson Corr:      0.884538
+    RMSE:              0.664907
+    Pearson Corr:      0.968805
+    RMSE:              0.144990
+    Pearson Corr:      0.776494
+    RMSE:              0.144252
+    Pearson Corr:      0.750320
+    RMSE:              0.072598
+    Pearson Corr:      0.883462
+    RMSE:              0.331932
+    Pearson Corr:      0.875220
+    RMSE:              0.697715
+    Pearson Corr:      0.965859
+    RMSE:              0.150971
+    Pearson Corr:      0.755262
+    RMSE:              0.150099
+    Pearson Corr:      0.726380
+    RMSE:              0.073831
+    Pearson Corr:      0.873378
+    RMSE:              0.344108
+    Pearson Corr:      0.867016
+    RMSE:              0.726775
+    Pearson Corr:      0.963157
+    RMSE:              0.156343
+    Pearson Corr:      0.735282
+    RMSE:              0.155352
+    Pearson Corr:      0.703823
+    RMSE:              0.075015
+    Pearson Corr:      0.863455
+TFNO_BoB_Surf_E03/forecast_metrics_combined.txt
+    RMSE:              0.125621
+    Pearson Corr:      0.980171
+    RMSE:              0.238293
+    Pearson Corr:      0.995592
+    RMSE:              0.058006
+    Pearson Corr:      0.967444
+    RMSE:              0.059273
+    Pearson Corr:      0.963006
+    RMSE:              0.015475
+    Pearson Corr:      0.989543
+    RMSE:              0.181346
+    Pearson Corr:      0.959594
+    RMSE:              0.350519
+    Pearson Corr:      0.990630
+    RMSE:              0.083908
+    Pearson Corr:      0.930130
+    RMSE:              0.085160
+    Pearson Corr:      0.920887
+    RMSE:              0.023745
+    Pearson Corr:      0.975846
+    RMSE:              0.220452
+    Pearson Corr:      0.941095
+    RMSE:              0.435507
+    Pearson Corr:      0.985661
+    RMSE:              0.100871
+    Pearson Corr:      0.897653
+    RMSE:              0.101862
+    Pearson Corr:      0.883991
+    RMSE:              0.030167
+    Pearson Corr:      0.961465
+    RMSE:              0.249363
+    Pearson Corr:      0.925278
+    RMSE:              0.500864
+    Pearson Corr:      0.981167
+    RMSE:              0.113220
+    Pearson Corr:      0.869813
+    RMSE:              0.114172
+    Pearson Corr:      0.851945
+    RMSE:              0.035534
+    Pearson Corr:      0.947126
+    RMSE:              0.272179
+    Pearson Corr:      0.911662
+    RMSE:              0.553385
+    Pearson Corr:      0.977160
+    RMSE:              0.123382
+    Pearson Corr:      0.844043
+    RMSE:              0.124250
+    Pearson Corr:      0.822422
+    RMSE:              0.040220
+    Pearson Corr:      0.933042
+    RMSE:              0.290885
+    Pearson Corr:      0.899802
+    RMSE:              0.597227
+    Pearson Corr:      0.973571
+    RMSE:              0.132314
+    Pearson Corr:      0.819374
+    RMSE:              0.132960
+    Pearson Corr:      0.794471
+    RMSE:              0.044383
+    Pearson Corr:      0.919481
+    RMSE:              0.306447
+    Pearson Corr:      0.889507
+    RMSE:              0.634948
+    Pearson Corr:      0.970327
+    RMSE:              0.140267
+    Pearson Corr:      0.795876
+    RMSE:              0.140609
+    Pearson Corr:      0.768154
+    RMSE:              0.048133
+    Pearson Corr:      0.906384
+    RMSE:              0.319667
+    Pearson Corr:      0.880483
+    RMSE:              0.668095
+    Pearson Corr:      0.967357
+    RMSE:              0.147557
+    Pearson Corr:      0.773135
+    RMSE:              0.147437
+    Pearson Corr:      0.743336
+    RMSE:              0.051559
+    Pearson Corr:      0.893675
+    RMSE:              0.331211
+    Pearson Corr:      0.872443
+    RMSE:              0.697921
+    Pearson Corr:      0.964593
+    RMSE:              0.154302
+    Pearson Corr:      0.751089
+    RMSE:              0.153687
+    Pearson Corr:      0.719507
+    RMSE:              0.054724
+    Pearson Corr:      0.881299
+TFNO_BoB_Surf_E04/forecast_metrics_combined.txt
+    RMSE:              0.127780
+    Pearson Corr:      0.979700
+    RMSE:              0.250638
+    Pearson Corr:      0.995235
+    RMSE:              0.066893
+    Pearson Corr:      0.957035
+    RMSE:              0.068301
+    Pearson Corr:      0.950616
+    RMSE:              0.065483
+    Pearson Corr:      0.948321
+    RMSE:              0.185401
+    Pearson Corr:      0.958220
+    RMSE:              0.373142
+    Pearson Corr:      0.989668
+    RMSE:              0.091922
+    Pearson Corr:      0.916974
+    RMSE:              0.092556
+    Pearson Corr:      0.906738
+    RMSE:              0.067029
+    Pearson Corr:      0.939857
+    RMSE:              0.225617
+    Pearson Corr:      0.938954
+    RMSE:              0.463222
+    Pearson Corr:      0.984212
+    RMSE:              0.107068
+    Pearson Corr:      0.884821
+    RMSE:              0.107317
+    Pearson Corr:      0.870800
+    RMSE:              0.068625
+    Pearson Corr:      0.930237
+    RMSE:              0.255274
+    Pearson Corr:      0.922552
+    RMSE:              0.530439
+    Pearson Corr:      0.979409
+    RMSE:              0.117869
+    Pearson Corr:      0.858281
+    RMSE:              0.118293
+    Pearson Corr:      0.839816
+    RMSE:              0.070027
+    Pearson Corr:      0.920615
+    RMSE:              0.278673
+    Pearson Corr:      0.908469
+    RMSE:              0.583086
+    Pearson Corr:      0.975236
+    RMSE:              0.126790
+    Pearson Corr:      0.834163
+    RMSE:              0.127425
+    Pearson Corr:      0.811063
+    RMSE:              0.071267
+    Pearson Corr:      0.911214
+    RMSE:              0.297869
+    Pearson Corr:      0.896206
+    RMSE:              0.626304
+    Pearson Corr:      0.971582
+    RMSE:              0.134576
+    Pearson Corr:      0.811379
+    RMSE:              0.135261
+    Pearson Corr:      0.784104
+    RMSE:              0.072460
+    Pearson Corr:      0.901724
+    RMSE:              0.313861
+    Pearson Corr:      0.885578
+    RMSE:              0.662995
+    Pearson Corr:      0.968349
+    RMSE:              0.141249
+    Pearson Corr:      0.790379
+    RMSE:              0.142040
+    Pearson Corr:      0.759079
+    RMSE:              0.073656
+    Pearson Corr:      0.892241
+    RMSE:              0.327452
+    Pearson Corr:      0.876312
+    RMSE:              0.694856
+    Pearson Corr:      0.965457
+    RMSE:              0.147192
+    Pearson Corr:      0.770570
+    RMSE:              0.148003
+    Pearson Corr:      0.735786
+    RMSE:              0.074811
+    Pearson Corr:      0.882893
+    RMSE:              0.339300
+    Pearson Corr:      0.868132
+    RMSE:              0.723139
+    Pearson Corr:      0.962826
+    RMSE:              0.152547
+    Pearson Corr:      0.751911
+    RMSE:              0.153350
+    Pearson Corr:      0.713851
+    RMSE:              0.075907
+    Pearson Corr:      0.873657
+UNO_BoB_Surf_E03/forecast_metrics_combined.txt
+    RMSE:              0.139784
+    Pearson Corr:      0.975446
+    RMSE:              0.290238
+    Pearson Corr:      0.993462
+    RMSE:              0.059731
+    Pearson Corr:      0.965606
+    RMSE:              0.060699
+    Pearson Corr:      0.960604
+    RMSE:              0.014644
+    Pearson Corr:      0.990553
+    RMSE:              0.192144
+    Pearson Corr:      0.954533
+    RMSE:              0.399566
+    Pearson Corr:      0.988011
+    RMSE:              0.085132
+    Pearson Corr:      0.928279
+    RMSE:              0.085782
+    Pearson Corr:      0.919136
+    RMSE:              0.021793
+    Pearson Corr:      0.979521
+    RMSE:              0.230457
+    Pearson Corr:      0.935624
+    RMSE:              0.483718
+    Pearson Corr:      0.982629
+    RMSE:              0.101593
+    Pearson Corr:      0.895962
+    RMSE:              0.101739
+    Pearson Corr:      0.883525
+    RMSE:              0.027786
+    Pearson Corr:      0.966639
+    RMSE:              0.259232
+    Pearson Corr:      0.919514
+    RMSE:              0.546853
+    Pearson Corr:      0.977913
+    RMSE:              0.112984
+    Pearson Corr:      0.869565
+    RMSE:              0.113214
+    Pearson Corr:      0.853350
+    RMSE:              0.032855
+    Pearson Corr:      0.953145
+    RMSE:              0.282119
+    Pearson Corr:      0.905743
+    RMSE:              0.595985
+    Pearson Corr:      0.973849
+    RMSE:              0.121915
+    Pearson Corr:      0.846243
+    RMSE:              0.122414
+    Pearson Corr:      0.825966
+    RMSE:              0.037268
+    Pearson Corr:      0.939560
+    RMSE:              0.300929
+    Pearson Corr:      0.893784
+    RMSE:              0.636002
+    Pearson Corr:      0.970320
+    RMSE:              0.129497
+    Pearson Corr:      0.824675
+    RMSE:              0.130230
+    Pearson Corr:      0.800346
+    RMSE:              0.041109
+    Pearson Corr:      0.926491
+    RMSE:              0.316661
+    Pearson Corr:      0.883364
+    RMSE:              0.669957
+    Pearson Corr:      0.967210
+    RMSE:              0.136032
+    Pearson Corr:      0.804737
+    RMSE:              0.136995
+    Pearson Corr:      0.776455
+    RMSE:              0.044467
+    Pearson Corr:      0.914126
+    RMSE:              0.330042
+    Pearson Corr:      0.874235
+    RMSE:              0.699710
+    Pearson Corr:      0.964415
+    RMSE:              0.141878
+    Pearson Corr:      0.785739
+    RMSE:              0.142941
+    Pearson Corr:      0.754127
+    RMSE:              0.047456
+    Pearson Corr:      0.902456
+    RMSE:              0.341709
+    Pearson Corr:      0.866113
+    RMSE:              0.726560
+    Pearson Corr:      0.961849
+    RMSE:              0.147181
+    Pearson Corr:      0.767535
+    RMSE:              0.148310
+    Pearson Corr:      0.732777
+    RMSE:              0.050158
+    Pearson Corr:      0.891372
+UNO_BoB_Surf_E04/forecast_metrics_combined.txt
+    RMSE:              0.140857
+    Pearson Corr:      0.975602
+    RMSE:              0.286011
+    Pearson Corr:      0.993571
+    RMSE:              0.064294
+    Pearson Corr:      0.960519
+    RMSE:              0.065987
+    Pearson Corr:      0.954529
+    RMSE:              0.039108
+    Pearson Corr:      0.986254
+    RMSE:              0.193263
+    Pearson Corr:      0.955433
+    RMSE:              0.385792
+    Pearson Corr:      0.988612
+    RMSE:              0.088477
+    Pearson Corr:      0.923246
+    RMSE:              0.089647
+    Pearson Corr:      0.913242
+    RMSE:              0.053267
+    Pearson Corr:      0.970844
+    RMSE:              0.231729
+    Pearson Corr:      0.937514
+    RMSE:              0.461927
+    Pearson Corr:      0.983816
+    RMSE:              0.103421
+    Pearson Corr:      0.892702
+    RMSE:              0.104041
+    Pearson Corr:      0.879194
+    RMSE:              0.060016
+    Pearson Corr:      0.955780
+    RMSE:              0.261177
+    Pearson Corr:      0.922445
+    RMSE:              0.519056
+    Pearson Corr:      0.979645
+    RMSE:              0.113862
+    Pearson Corr:      0.867896
+    RMSE:              0.114649
+    Pearson Corr:      0.850161
+    RMSE:              0.063935
+    Pearson Corr:      0.941724
+    RMSE:              0.285178
+    Pearson Corr:      0.909646
+    RMSE:              0.563850
+    Pearson Corr:      0.976038
+    RMSE:              0.122468
+    Pearson Corr:      0.845062
+    RMSE:              0.123516
+    Pearson Corr:      0.823079
+    RMSE:              0.066719
+    Pearson Corr:      0.928552
+    RMSE:              0.305436
+    Pearson Corr:      0.898637
+    RMSE:              0.600706
+    Pearson Corr:      0.972869
+    RMSE:              0.129951
+    Pearson Corr:      0.823454
+    RMSE:              0.131070
+    Pearson Corr:      0.797735
+    RMSE:              0.068972
+    Pearson Corr:      0.916122
+    RMSE:              0.322829
+    Pearson Corr:      0.889186
+    RMSE:              0.632232
+    Pearson Corr:      0.970037
+    RMSE:              0.136315
+    Pearson Corr:      0.803548
+    RMSE:              0.137487
+    Pearson Corr:      0.774409
+    RMSE:              0.070944
+    Pearson Corr:      0.904365
+    RMSE:              0.338088
+    Pearson Corr:      0.881010
+    RMSE:              0.659864
+    Pearson Corr:      0.967469
+    RMSE:              0.142019
+    Pearson Corr:      0.784427
+    RMSE:              0.143093
+    Pearson Corr:      0.752638
+    RMSE:              0.072731
+    Pearson Corr:      0.893230
+    RMSE:              0.351704
+    Pearson Corr:      0.873852
+    RMSE:              0.684730
+    Pearson Corr:      0.965099
+    RMSE:              0.147117
+    Pearson Corr:      0.766391
+    RMSE:              0.148128
+    Pearson Corr:      0.731958
+    RMSE:              0.074367
+    Pearson Corr:      0.882598

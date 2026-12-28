@@ -1,0 +1,38 @@
+{
+  "input_date": "14-10-2020",
+  "model": "AFNO_BoB_Surf_E14",
+  "n_members": 50,
+  "seed": 42,
+  "variables": [
+    "thetao",
+    "so",
+    "uo",
+    "vo",
+    "zos"
+  ],
+  "lead_days": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "lead_times_h": [
+    24,
+    48,
+    72,
+    96,
+    120,
+    144,
+    168,
+    192,
+    216
+  ],
+  "atm_forcing": "TIGGE Oct",
+  "season": "PostMonsoon",
+  "initialization": "Symmetric joint historical differences; see audit.csv"
+}
