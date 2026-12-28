@@ -1,54 +1,3 @@
-"""
-Multi-day forecast evaluation script for FNO model
-===================================================
-
-This script performs autoregressive multi-day forecasts using a trained FNO (Fourier Neural
-Operator) model and evaluates them against ground truth data. It computes comprehensive metrics
-(RMSE, MAE, R², Pearson) for each ocean variable at each forecast lead time.
-
-Usage:
-    # Run with default configuration (uses name from config file)
-    python src/inference/run_metrics_fno.py
-
-    # Override experiment name
-    python src/inference/run_metrics_fno.py --name FNO_BoB_Surf_E01
-
-    # Use custom model checkpoint
-    python src/inference/run_metrics_fno.py --model_path results/models/custom_fno_model.pth
-
-    # Use a different config file
-    python src/inference/run_metrics_fno.py --config_file my_fno_config.yaml
-
-    # Combine multiple options
-    python src/inference/run_metrics_fno.py --name FNO_BoB_Surf_E01 --model_path results/models/FNO_BoB_Surf_E01.pth --config_file fno_config.yaml
-
-Configuration:
-    The script reads evaluation parameters from config file (default: config/fno_bob_config.yaml):
-    - evaluation.start_date: Start date for evaluation (format: dd-mm-yyyy)
-    - evaluation.num_days: Total number of days in evaluation period
-    - evaluation.max_forecast_days: Maximum forecast lead time (e.g., 9 for 1-9 day forecasts)
-    - evaluation.reference_date: Reference date for day index calculation
-
-    Note: Effective evaluation days = num_days - max_forecast_days + 1
-    This ensures we don't run out of atmospheric data for longer forecast leads.
-
-Output:
-    Results are saved to: results/{name}/forecast_metrics.txt
-    - Detailed metrics for each variable at each forecast lead
-    - Summary statistics averaged across all forecast leads
-    - Evaluation configuration and parameters
-
-Autoregressive Forecasting:
-    - Ocean variables: Predictions from step t become inputs for step t+1
-    - Atmospheric variables: Always loaded fresh from dataset for each step
-    - Initial ocean state: Ground truth at start_date (time t)
-    - Predictions stay in preprocessed space (224x224) during loop
-    - Postprocessing done once at the end to minimize round-off errors
-
-FNO Model:
-    This script loads FNO models trained using train_FNO.py. The FNO architecture
-    uses Fourier transforms to learn operators in the frequency domain.
-"""
 import os
 import sys
 import argparse
@@ -61,16 +10,16 @@ from pathlib import Path
 from datetime import datetime, timedelta
 from tqdm import tqdm
 
-# Add src to path
 sys.path.append(str(Path(__file__).parent.parent))
-
 from configmypy import ConfigPipeline, YamlConfig
 from neuralop.models import FNO
-from data_pipeline.preprocessing.transformers.normalize_transform import PreprocessTransform
+from data_pipeline.preprocessing.transformers.normalize_transform import (
+    PreprocessTransform,
+)
 from inference.utils import (
     postprocess_ocean_variable,
     compute_metrics,
-    date_to_day_index
+    date_to_day_index,
 )
 
 
@@ -80,27 +29,22 @@ class FNOWrapper(nn.Module):
 
     This wrapper is identical to the one used in train_FNO.py to ensure compatibility.
     """
+
     def __init__(self, config):
         super().__init__()
-
-        # Extract FNO configuration
         n_modes = tuple(config.fno.n_modes)
         hidden_channels = config.fno.hidden_channels
         lifting_channel_ratio = config.fno.lifting_channel_ratio
         projection_channel_ratio = config.fno.projection_channel_ratio
         n_layers = config.fno.n_layers
-
-        # Determine non-linearity function
-        if config.fno.non_linearity == 'gelu':
+        if config.fno.non_linearity == "gelu":
             non_linearity = F.gelu
-        elif config.fno.non_linearity == 'relu':
+        elif config.fno.non_linearity == "relu":
             non_linearity = F.relu
-        elif config.fno.non_linearity == 'tanh':
+        elif config.fno.non_linearity == "tanh":
             non_linearity = torch.tanh
         else:
-            non_linearity = F.gelu  # default
-
-        # Initialize FNO model from neuralop
+            non_linearity = F.gelu
         self.fno = FNO(
             n_modes=n_modes,
             in_channels=config.data.in_chs,
@@ -118,7 +62,6 @@ class FNOWrapper(nn.Module):
             positional_embedding=config.fno.positional_embedding,
             norm=config.fno.norm,
         )
-
         self.in_channels = config.data.in_chs
         self.out_channels = config.data.out_chs
 
@@ -148,41 +91,34 @@ def load_model(config, model_path, device):
         Loaded model
     """
     model = FNOWrapper(config)
-
-    # Load checkpoint
     checkpoint = torch.load(model_path, map_location=device, weights_only=False)
-
-    # Handle different checkpoint formats
     if isinstance(checkpoint, dict):
-        if 'model_state_dict' in checkpoint:
-            # Full checkpoint with training state
-            state_dict = checkpoint['model_state_dict']
-            print(f"FNO Model loaded from checkpoint (epoch {checkpoint.get('epoch', 'unknown')}): {model_path}")
+        if "model_state_dict" in checkpoint:
+            state_dict = checkpoint["model_state_dict"]
+            print(
+                f"FNO Model loaded from checkpoint (epoch {checkpoint.get('epoch', 'unknown')}): {model_path}"
+            )
         else:
-            # Direct state dict - might need to unwrap if it has wrapper keys
             state_dict = checkpoint
-
-            # Check if keys are prefixed with 'fno.' and need unwrapping
-            if all(k.startswith('fno.') for k in state_dict.keys() if not k.startswith('_')):
-                # State dict is already in wrapper format, load directly
+            if all(
+                (
+                    k.startswith("fno.")
+                    for k in state_dict.keys()
+                    if not k.startswith("_")
+                )
+            ):
                 print(f"FNO Model loaded from wrapped state dict: {model_path}")
             else:
                 print(f"FNO Model loaded from: {model_path}")
-
-        # Clean up state dict - remove PyTorch internal metadata
-        state_dict = {k: v for k, v in state_dict.items() if not k.startswith('_')}
-
-        # Try loading with error handling
+        state_dict = {k: v for k, v in state_dict.items() if not k.startswith("_")}
         try:
             model.load_state_dict(state_dict, strict=True)
         except RuntimeError as e:
             print(f"Warning: Strict loading failed, trying with strict=False: {e}")
             model.load_state_dict(state_dict, strict=False)
     else:
-        # Legacy format
         model.load_state_dict(checkpoint)
         print(f"FNO Model loaded from: {model_path}")
-
     model.to(device)
     model.eval()
     return model
@@ -201,29 +137,28 @@ def load_normalization_stats(config):
     mean_dir = config.data.mean_dir
     mean_dict = {}
     variance_dict = {}
-
-    # Ocean variables
-    for var in ['thetao', 'so', 'uo', 'vo', 'zos']:
+    for var in ["thetao", "so", "uo", "vo", "zos"]:
         mean_file = f"{mean_dir}/mean_{var}_1993_2018_all_months.npy"
         try:
             mean_dict[var] = np.load(mean_file)
         except FileNotFoundError:
             mean_dict[var] = None
-
-    # Atmospheric variables
-    for var in ['ssr', 'tp', 'u10', 'v10', 'msl', 'tcc']:
+    for var in ["ssr", "tp", "u10", "v10", "msl", "tcc"]:
         mean_file = f"{mean_dir}/{var}_mean_1993_2018_all_months.npy"
         try:
             mean_dict[var] = np.load(mean_file)
         except FileNotFoundError:
             mean_dict[var] = None
-
-    # Load variance for atmospheric variables
-    variance_dict['ssr_std'] = np.sqrt(np.load(f'{mean_dir}/ssr_var_1993_2018_all_months.npy'))
-    variance_dict['tp_std'] = np.sqrt(np.load(f'{mean_dir}/tp_var_1993_2018_all_months.npy'))
-    variance_dict['msl_std'] = np.sqrt(np.load(f'{mean_dir}/msl_var_1993_2018_all_months.npy'))
-
-    return mean_dict, variance_dict
+    variance_dict["ssr_std"] = np.sqrt(
+        np.load(f"{mean_dir}/ssr_var_1993_2018_all_months.npy")
+    )
+    variance_dict["tp_std"] = np.sqrt(
+        np.load(f"{mean_dir}/tp_var_1993_2018_all_months.npy")
+    )
+    variance_dict["msl_std"] = np.sqrt(
+        np.load(f"{mean_dir}/msl_var_1993_2018_all_months.npy")
+    )
+    return (mean_dict, variance_dict)
 
 
 def preprocess_ocean_variable(data, mean, variable, transform, config=None):
@@ -239,15 +174,8 @@ def preprocess_ocean_variable(data, mean, variable, transform, config=None):
     Returns:
         Preprocessed tensor (1, H, W) at 224x224 resolution
     """
-    # Apply transform (normalization + interpolation)
     processed = transform(data, mean, variable=variable)
-
-    # Mask northern boundary (same as training)
-    rows = getattr(getattr(config, 'data', None), 'north_mask_rows', 0) if config else 0
-    if rows > 0:
-        processed[:, :, -rows:, :] = 0.0
-
-    return processed.squeeze(1)  # Remove batch dim: (1, H, W)
+    return processed.squeeze(1)
 
 
 def preprocess_atm_variable(data, mean, variable, transform, variance=None):
@@ -264,13 +192,13 @@ def preprocess_atm_variable(data, mean, variable, transform, variance=None):
     Returns:
         Preprocessed tensor (1, H, W) at 224x224 resolution
     """
-    # Apply transform
-    if variable in ['ssr', 'tp', 'msl'] and variance is not None:
-        processed = transform(data, mean, variable=variable, type='atm', variance=variance)
+    if variable in ["ssr", "tp", "msl"] and variance is not None:
+        processed = transform(
+            data, mean, variable=variable, type="atm", variance=variance
+        )
     else:
-        processed = transform(data, mean, variable=variable, type='atm')
-
-    return processed.squeeze(1)  # Remove batch dim: (1, H, W)
+        processed = transform(data, mean, variable=variable, type="atm")
+    return processed.squeeze(1)
 
 
 def load_initial_ocean_state(config, day_index, ocean_data, transform, mean_dict):
@@ -289,15 +217,17 @@ def load_initial_ocean_state(config, day_index, ocean_data, transform, mean_dict
     """
     ocean_state = {}
     for ocean_var in config.data.variable:
-        ocean_input = ocean_data[ocean_var][day_index:day_index+1].values
-        ocean_input = preprocess_ocean_variable(ocean_input, mean_dict[ocean_var],
-                                               ocean_var, transform, config)
+        ocean_input = ocean_data[ocean_var][day_index : day_index + 1].values
+        ocean_input = preprocess_ocean_variable(
+            ocean_input, mean_dict[ocean_var], ocean_var, transform, config
+        )
         ocean_state[ocean_var] = ocean_input
-
     return ocean_state
 
 
-def load_atmospheric_forcing(config, day_index, atm_data, transform, mean_dict, variance_dict):
+def load_atmospheric_forcing(
+    config, day_index, atm_data, transform, mean_dict, variance_dict
+):
     """
     Load and preprocess atmospheric forcing at time t+1
 
@@ -314,30 +244,43 @@ def load_atmospheric_forcing(config, day_index, atm_data, transform, mean_dict, 
     """
     atm_inputs = []
     for atm_var in config.data.atm_variable:
-        atm_input = atm_data[atm_var][day_index:day_index+1].values
-
-        if atm_var == 'ssr':
-            atm_input = preprocess_atm_variable(atm_input, mean_dict[atm_var],
-                                               atm_var, transform, variance_dict['ssr_std'])
-        elif atm_var == 'tp':
-            atm_input = preprocess_atm_variable(atm_input, mean_dict[atm_var],
-                                               atm_var, transform, variance_dict['tp_std'])
-        elif atm_var == 'msl':
-            atm_input = preprocess_atm_variable(atm_input, mean_dict[atm_var],
-                                               atm_var, transform, variance_dict['msl_std'])
+        atm_input = atm_data[atm_var][day_index : day_index + 1].values
+        if atm_var == "ssr":
+            atm_input = preprocess_atm_variable(
+                atm_input,
+                mean_dict[atm_var],
+                atm_var,
+                transform,
+                variance_dict["ssr_std"],
+            )
+        elif atm_var == "tp":
+            atm_input = preprocess_atm_variable(
+                atm_input,
+                mean_dict[atm_var],
+                atm_var,
+                transform,
+                variance_dict["tp_std"],
+            )
+        elif atm_var == "msl":
+            atm_input = preprocess_atm_variable(
+                atm_input,
+                mean_dict[atm_var],
+                atm_var,
+                transform,
+                variance_dict["msl_std"],
+            )
         else:
-            atm_input = preprocess_atm_variable(atm_input, mean_dict[atm_var],
-                                               atm_var, transform)
-
+            atm_input = preprocess_atm_variable(
+                atm_input, mean_dict[atm_var], atm_var, transform
+            )
         atm_inputs.append(atm_input)
-
-    # Concatenate all atmospheric variables
-    atm_tensor = torch.cat(atm_inputs, dim=0)  # (6, H, W)
+    atm_tensor = torch.cat(atm_inputs, dim=0)
     return atm_tensor
 
 
-def run_autoregressive_forecast(config, model, start_day_index, forecast_days, device,
-                                ocean_data, atm_data):
+def run_autoregressive_forecast(
+    config, model, start_day_index, forecast_days, device, ocean_data, atm_data
+):
     """
     Run autoregressive forecast for multiple days using FNO model
 
@@ -356,62 +299,43 @@ def run_autoregressive_forecast(config, model, start_day_index, forecast_days, d
     Returns:
         Dictionary mapping lead_time -> {variable: preprocessed_prediction (224x224)}
     """
-    # Load normalization statistics
     mean_dict, variance_dict = load_normalization_stats(config)
-
-    # Create transform
     transform = PreprocessTransform(config)
-
-    # Load initial ocean state at time t (preprocessed, 224x224)
-    ocean_state = load_initial_ocean_state(config, start_day_index, ocean_data,
-                                          transform, mean_dict)
-
-    # Store predictions for each lead time (in preprocessed space)
+    ocean_state = load_initial_ocean_state(
+        config, start_day_index, ocean_data, transform, mean_dict
+    )
     forecast_dict = {}
-
-    # Autoregressive loop
     for lead_time in range(1, forecast_days + 1):
-        # Load atmospheric forcing at t+lead_time
-        atm_forcing = load_atmospheric_forcing(config, start_day_index + lead_time,
-                                               atm_data, transform, mean_dict, variance_dict)
-
-        # Concatenate ocean state + atmospheric forcing
+        atm_forcing = load_atmospheric_forcing(
+            config,
+            start_day_index + lead_time,
+            atm_data,
+            transform,
+            mean_dict,
+            variance_dict,
+        )
         ocean_vars = [ocean_state[var] for var in config.data.variable]
-        ocean_tensor = torch.cat(ocean_vars, dim=0)  # (5, H, W)
-        input_tensor = torch.cat([atm_forcing, ocean_tensor], dim=0)  # (11, H, W)
-
-        # Detect corrupted ATM data (e.g. outlier pixels in source NetCDF).
-        # Raise so the eval loop can skip this starting day entirely.
-        if input_tensor.abs().max() > 1e4:
+        ocean_tensor = torch.cat(ocean_vars, dim=0)
+        input_tensor = torch.cat([atm_forcing, ocean_tensor], dim=0)
+        if input_tensor.abs().max() > 10000.0:
             raise ValueError(
-                f"Corrupted input at lead {lead_time} "
-                f"(max |value|={input_tensor.abs().max():.1f}); skipping this start day.")
-
-        # Run model
+                f"Corrupted input at lead {lead_time} (max |value|={input_tensor.abs().max():.1f}); skipping this start day."
+            )
         with torch.no_grad():
-            input_batch = input_tensor.unsqueeze(0).to(device)  # (1, 11, H, W)
+            input_batch = input_tensor.unsqueeze(0).to(device)
             output = model(input_batch)
-            prediction = output.squeeze(0).cpu()  # (5, H, W)
-
-        # Split prediction into individual variables (keep in preprocessed space)
+            prediction = output.squeeze(0).cpu()
         num_channels_per_var = prediction.shape[0] // len(config.data.out_variable)
         predictions_step = {}
-
         for i, var in enumerate(config.data.out_variable):
-            pred_data = prediction[i*num_channels_per_var:(i+1)*num_channels_per_var]
-            pred_data = pred_data.squeeze()  # (224, 224)
-
-            # Store preprocessed prediction
+            pred_data = prediction[
+                i * num_channels_per_var : (i + 1) * num_channels_per_var
+            ]
+            pred_data = pred_data.squeeze()
             predictions_step[var] = pred_data.numpy()
-
-            # Update ocean state for next iteration (keep in preprocessed space)
-            ocean_state[var] = pred_data.unsqueeze(0)  # (1, 224, 224)
-
-        # Store predictions for this lead time
+            ocean_state[var] = pred_data.unsqueeze(0)
         forecast_dict[lead_time] = predictions_step
-
-    # Return forecasts and normalization stats for postprocessing
-    return forecast_dict, mean_dict
+    return (forecast_dict, mean_dict)
 
 
 def postprocess_forecasts(forecast_dict, mean_dict, config):
@@ -427,25 +351,15 @@ def postprocess_forecasts(forecast_dict, mean_dict, config):
         Dictionary mapping lead_time -> {variable: postprocessed_data}
     """
     postprocessed_dict = {}
-
     for lead_time, predictions in forecast_dict.items():
         postprocessed_step = {}
-
         for var in config.data.out_variable:
             pred_data = predictions[var]
-
-            # Postprocess: reverse normalization and interpolate to original resolution
-            pred_postprocessed = postprocess_ocean_variable(pred_data, mean_dict[var], var)
-
-            # Handle northern boundary masking (set to NaN)
-            rows = getattr(getattr(config, 'data', None), 'north_mask_rows', 0) if config else 0
-            if rows > 0:
-                pred_postprocessed[-rows:, :] = np.nan
-
+            pred_postprocessed = postprocess_ocean_variable(
+                pred_data, mean_dict[var], var
+            )
             postprocessed_step[var] = pred_postprocessed
-
         postprocessed_dict[lead_time] = postprocessed_step
-
     return postprocessed_dict
 
 
@@ -463,17 +377,13 @@ def load_ground_truth_batch(config, start_day_index, forecast_days, ocean_data):
         Dictionary mapping lead_time -> {variable: ground_truth_data}
     """
     ground_truth_dict = {}
-
     for lead_time in range(1, forecast_days + 1):
         day_idx = start_day_index + lead_time
         ground_truth = {}
-
         for var in config.data.out_variable:
-            gt_data = ocean_data[var][day_idx:day_idx+1].values.squeeze()
+            gt_data = ocean_data[var][day_idx : day_idx + 1].values.squeeze()
             ground_truth[var] = gt_data
-
         ground_truth_dict[lead_time] = ground_truth
-
     return ground_truth_dict
 
 
@@ -490,20 +400,14 @@ def compute_forecast_metrics(predictions_dict, ground_truth_dict, config):
         Dictionary mapping lead_time -> {variable: metrics}
     """
     metrics_all = {}
-
     for lead_time in predictions_dict.keys():
         metrics_step = {}
-
         for var in config.data.out_variable:
             pred = predictions_dict[lead_time][var]
             truth = ground_truth_dict[lead_time][var]
-
-            # Compute metrics
             metrics = compute_metrics(pred, truth)
             metrics_step[var] = metrics
-
         metrics_all[lead_time] = metrics_step
-
     return metrics_all
 
 
@@ -518,11 +422,10 @@ def save_forecast_metrics(metrics_dict, save_path, config, start_date, num_eval_
         start_date: Start date string
         num_eval_days: Number of evaluation days
     """
-    with open(save_path, 'w') as f:
+    with open(save_path, "w") as f:
         f.write("=" * 80 + "\n")
         f.write("FNO MULTI-DAY FORECAST EVALUATION METRICS\n")
         f.write("=" * 80 + "\n\n")
-
         f.write("Configuration:\n")
         f.write(f"  Model: {config.name}\n")
         f.write(f"  Model Type: FNO (Fourier Neural Operator)\n")
@@ -533,12 +436,9 @@ def save_forecast_metrics(metrics_dict, save_path, config, start_date, num_eval_
         f.write(f"  Evaluation Days: {num_eval_days}\n")
         f.write(f"  Max Forecast Lead: {config.evaluation.max_forecast_days} days\n")
         f.write("\n" + "=" * 80 + "\n\n")
-
-        # Detailed metrics for each lead time
         for lead_time in sorted(metrics_dict.keys()):
             f.write(f"LEAD TIME: +{lead_time} day(s)\n")
             f.write("-" * 80 + "\n")
-
             for var in config.data.out_variable:
                 if var in metrics_dict[lead_time]:
                     metrics = metrics_dict[lead_time][var]
@@ -547,33 +447,46 @@ def save_forecast_metrics(metrics_dict, save_path, config, start_date, num_eval_
                     f.write(f"    MAE:               {metrics['mae']:.6f}\n")
                     f.write(f"    R²:                {metrics['r2']:.6f}\n")
                     f.write(f"    Pearson Corr:      {metrics['pearson']:.6f}\n")
-
             f.write("\n")
-
-        # Summary: Average across all lead times
         f.write("=" * 80 + "\n")
         f.write("SUMMARY (Averaged Across All Forecast Leads)\n")
         f.write("=" * 80 + "\n\n")
-
         for var in config.data.out_variable:
-            # Collect metrics across all lead times
-            rmse_list = [metrics_dict[lt][var]['rmse'] for lt in metrics_dict.keys()]
-            mae_list = [metrics_dict[lt][var]['mae'] for lt in metrics_dict.keys()]
-            r2_list = [metrics_dict[lt][var]['r2'] for lt in metrics_dict.keys()]
-            pearson_list = [metrics_dict[lt][var]['pearson'] for lt in metrics_dict.keys()]
-
+            rmse_list = [metrics_dict[lt][var]["rmse"] for lt in metrics_dict.keys()]
+            mae_list = [metrics_dict[lt][var]["mae"] for lt in metrics_dict.keys()]
+            r2_list = [metrics_dict[lt][var]["r2"] for lt in metrics_dict.keys()]
+            pearson_list = [
+                metrics_dict[lt][var]["pearson"] for lt in metrics_dict.keys()
+            ]
             f.write(f"{var.upper()}:\n")
-            f.write(f"  RMSE:              {np.mean(rmse_list):.6f} ± {np.std(rmse_list):.6f}\n")
-            f.write(f"  MAE:               {np.mean(mae_list):.6f} ± {np.std(mae_list):.6f}\n")
-            f.write(f"  R²:                {np.mean(r2_list):.6f} ± {np.std(r2_list):.6f}\n")
-            f.write(f"  Pearson Corr:      {np.mean(pearson_list):.6f} ± {np.std(pearson_list):.6f}\n")
+            f.write(
+                f"  RMSE:              {np.mean(rmse_list):.6f} ± {np.std(rmse_list):.6f}\n"
+            )
+            f.write(
+                f"  MAE:               {np.mean(mae_list):.6f} ± {np.std(mae_list):.6f}\n"
+            )
+            f.write(
+                f"  R²:                {np.mean(r2_list):.6f} ± {np.std(r2_list):.6f}\n"
+            )
+            f.write(
+                f"  Pearson Corr:      {np.mean(pearson_list):.6f} ± {np.std(pearson_list):.6f}\n"
+            )
             f.write("\n")
-
         f.write("=" * 80 + "\n")
 
 
-def _run_eval_loop(config, model, device, ocean_data, atm_data,
-                   start_date, num_days, reference_date, max_forecast_days, desc):
+def _run_eval_loop(
+    config,
+    model,
+    device,
+    ocean_data,
+    atm_data,
+    start_date,
+    num_days,
+    reference_date,
+    max_forecast_days,
+    desc,
+):
     """Run the evaluation loop and return averaged metrics, raw metrics, and eval day count.
 
     Args:
@@ -595,124 +508,166 @@ def _run_eval_loop(config, model, device, ocean_data, atm_data,
         >>> avg, raw, n = _run_eval_loop(cfg, mdl, dev, oc, at, '01-01-2020', 365,
         ...                              '01-01-2020', 9, 'Primary')
     """
-    start_idx     = date_to_day_index(start_date, reference_date)
-    dataset_size  = len(ocean_data.time)
-    num_eval_days = min(num_days - max_forecast_days + 1,
-                        dataset_size - start_idx - max_forecast_days)
-
-    raw = {lt: {var: [] for var in config.data.out_variable}
-           for lt in range(1, max_forecast_days + 1)}
-
+    start_idx = date_to_day_index(start_date, reference_date)
+    dataset_size = len(ocean_data.time)
+    num_eval_days = min(
+        num_days - max_forecast_days + 1, dataset_size - start_idx - max_forecast_days
+    )
+    raw = {
+        lt: {var: [] for var in config.data.out_variable}
+        for lt in range(1, max_forecast_days + 1)
+    }
     skipped = 0
-    for eval_day in tqdm(range(num_eval_days), desc=desc, file=sys.stdout,
-                         dynamic_ncols=True):
+    for eval_day in tqdm(
+        range(num_eval_days), desc=desc, file=sys.stdout, dynamic_ncols=True
+    ):
         current_day_index = start_idx + eval_day
         try:
             forecast_dict, mean_dict = run_autoregressive_forecast(
-                config, model, current_day_index, max_forecast_days, device,
-                ocean_data, atm_data)
+                config,
+                model,
+                current_day_index,
+                max_forecast_days,
+                device,
+                ocean_data,
+                atm_data,
+            )
         except ValueError as exc:
             tqdm.write(f"  Skipping day {eval_day}: {exc}")
             skipped += 1
             continue
         postprocessed = postprocess_forecasts(forecast_dict, mean_dict, config)
-        gt = load_ground_truth_batch(config, current_day_index, max_forecast_days, ocean_data)
+        gt = load_ground_truth_batch(
+            config, current_day_index, max_forecast_days, ocean_data
+        )
         metrics = compute_forecast_metrics(postprocessed, gt, config)
         for lt in range(1, max_forecast_days + 1):
             for var in config.data.out_variable:
                 raw[lt][var].append(metrics[lt][var])
-
     if skipped:
         tqdm.write(f"  NOTE: {skipped} day(s) skipped due to corrupted input data.")
-
     averaged = {}
     for lt in range(1, max_forecast_days + 1):
         averaged[lt] = {}
         for var in config.data.out_variable:
             ml = raw[lt][var]
             averaged[lt][var] = {
-                'rmse':    np.mean([m['rmse']    for m in ml]),
-                'mae':     np.mean([m['mae']     for m in ml]),
-                'r2':      np.mean([m['r2']      for m in ml]),
-                'pearson': np.mean([m['pearson'] for m in ml]),
+                "rmse": np.mean([m["rmse"] for m in ml]),
+                "mae": np.mean([m["mae"] for m in ml]),
+                "r2": np.mean([m["r2"] for m in ml]),
+                "pearson": np.mean([m["pearson"] for m in ml]),
             }
-    return averaged, raw, num_eval_days
+    return (averaged, raw, num_eval_days)
 
 
 def main():
     """Main evaluation function for FNO model."""
-    parser = argparse.ArgumentParser(description='Run multi-day forecast evaluation for FNO model')
-    parser.add_argument('--name', type=str, default=None,
-                       help='Experiment name (overrides config name)')
-    parser.add_argument('--model_path', type=str, default=None,
-                       help='Path to FNO model checkpoint (default: results/models/{name}.pth)')
-    parser.add_argument('--config_file', type=str, default='fno_bob_config.yaml',
-                       help='Config file name (default: fno_bob_config.yaml)')
-    parser.add_argument('--extra_data_dir',   type=str, default=None)
-    parser.add_argument('--extra_start_date', type=str, default='01-01-2021')
-    parser.add_argument('--extra_num_days',   type=int, default=1826)
-    parser.add_argument('--extra_ref_date',   type=str, default='01-01-2021')
-    parser.add_argument('--extra_ocean_file', type=str, default='ocean_2021_2025')
-    parser.add_argument('--extra_atm_file',   type=str, default='atm_2021_2025')
-    parser.add_argument('--combined_output',  action='store_true')
+    parser = argparse.ArgumentParser(
+        description="Run multi-day forecast evaluation for FNO model"
+    )
+    parser.add_argument(
+        "--name", type=str, default=None, help="Experiment name (overrides config name)"
+    )
+    parser.add_argument(
+        "--model_path",
+        type=str,
+        default=None,
+        help="Path to FNO model checkpoint (default: results/models/{name}.pth)",
+    )
+    parser.add_argument(
+        "--config_file",
+        type=str,
+        default="fno_bob_surf_e04.yaml",
+        help="Config file name (default: fno_bob_surf_e04.yaml)",
+    )
+    parser.add_argument("--extra_data_dir", type=str, default=None)
+    parser.add_argument("--extra_start_date", type=str, default="01-01-2021")
+    parser.add_argument("--extra_num_days", type=int, default=1826)
+    parser.add_argument("--extra_ref_date", type=str, default="01-01-2021")
+    parser.add_argument("--extra_ocean_file", type=str, default="ocean_2021_2025")
+    parser.add_argument("--extra_atm_file", type=str, default="atm_2021_2025")
+    parser.add_argument("--combined_output", action="store_true")
     args = parser.parse_args()
-
-    pipe = ConfigPipeline([
-        YamlConfig(f"./{args.config_file}", config_name='default', config_folder='config/'),
-        YamlConfig(config_folder='config/')
-    ])
+    pipe = ConfigPipeline(
+        [
+            YamlConfig(
+                f"./{args.config_file}", config_name="default", config_folder="config/"
+            ),
+            YamlConfig(config_folder="config/"),
+        ]
+    )
     config = pipe.read_conf()
     if args.name:
         config.name = args.name
-
     max_forecast_days = config.evaluation.max_forecast_days
-    start_date        = config.evaluation.start_date
-    num_days          = config.evaluation.num_days
-    reference_date    = config.evaluation.reference_date
-
-    device = torch.device(config.device if torch.cuda.is_available() else 'cpu')
+    start_date = config.evaluation.start_date
+    num_days = config.evaluation.num_days
+    reference_date = config.evaluation.reference_date
+    device = torch.device(config.device if torch.cuda.is_available() else "cpu")
     model_path = args.model_path or f"{config.results.model_dir}/{config.name}.pth"
     if not os.path.exists(model_path):
         print(f"Error: FNO model not found at {model_path}")
         sys.exit(1)
     model = load_model(config, model_path, device)
-
-    data_dir   = config.data.data_dir
-    ocean_data = xr.open_dataset(Path(data_dir) / f'{config.data.file_prefix}.nc')
-    atm_data   = xr.open_dataset(Path(data_dir) / f'{config.data.file_prefix_atm}.nc')
-
+    data_dir = config.data.data_dir
+    ocean_data = xr.open_dataset(Path(data_dir) / f"{config.data.file_prefix}.nc")
+    atm_data = xr.open_dataset(Path(data_dir) / f"{config.data.file_prefix_atm}.nc")
     out_dir = Path(config.results.save_dir) / config.name
     out_dir.mkdir(parents=True, exist_ok=True)
-
     print(f"\n=== Primary evaluation ({start_date}) ===")
     avg, primary_raw, num_eval_days = _run_eval_loop(
-        config, model, device, ocean_data, atm_data,
-        start_date, num_days, reference_date, max_forecast_days, desc='Primary')
-    save_forecast_metrics(avg, str(out_dir / 'forecast_metrics.txt'),
-                          config, start_date, num_eval_days)
+        config,
+        model,
+        device,
+        ocean_data,
+        atm_data,
+        start_date,
+        num_days,
+        reference_date,
+        max_forecast_days,
+        desc="Primary",
+    )
+    save_forecast_metrics(
+        avg, str(out_dir / "forecast_metrics.txt"), config, start_date, num_eval_days
+    )
     print(f"Saved: {out_dir}/forecast_metrics.txt")
-    ocean_data.close(); atm_data.close()
-
-    ext_raw = None; ext_eval_days = 0
+    ocean_data.close()
+    atm_data.close()
+    ext_raw = None
+    ext_eval_days = 0
     if args.extra_data_dir:
-        extra_dir   = Path(args.extra_data_dir)
-        extra_ocean = xr.open_dataset(extra_dir / f'{args.extra_ocean_file}.nc')
-        extra_atm   = xr.open_dataset(extra_dir / f'{args.extra_atm_file}.nc')
-
+        extra_dir = Path(args.extra_data_dir)
+        extra_ocean = xr.open_dataset(extra_dir / f"{args.extra_ocean_file}.nc")
+        extra_atm = xr.open_dataset(extra_dir / f"{args.extra_atm_file}.nc")
         print(f"\n=== Extended evaluation ({args.extra_start_date}) ===")
         ext_avg, ext_raw, ext_eval_days = _run_eval_loop(
-            config, model, device, extra_ocean, extra_atm,
-            args.extra_start_date, args.extra_num_days, args.extra_ref_date,
-            max_forecast_days, desc='Extended')
-        save_forecast_metrics(ext_avg, str(out_dir / 'forecast_metrics_extended.txt'),
-                              config, args.extra_start_date, ext_eval_days)
+            config,
+            model,
+            device,
+            extra_ocean,
+            extra_atm,
+            args.extra_start_date,
+            args.extra_num_days,
+            args.extra_ref_date,
+            max_forecast_days,
+            desc="Extended",
+        )
+        save_forecast_metrics(
+            ext_avg,
+            str(out_dir / "forecast_metrics_extended.txt"),
+            config,
+            args.extra_start_date,
+            ext_eval_days,
+        )
         print(f"Saved: {out_dir}/forecast_metrics_extended.txt")
-        extra_ocean.close(); extra_atm.close()
-
+        extra_ocean.close()
+        extra_atm.close()
     if args.combined_output and ext_raw is not None:
         comb_raw = {
-            lt: {var: primary_raw[lt][var] + ext_raw[lt][var]
-                 for var in config.data.out_variable}
+            lt: {
+                var: primary_raw[lt][var] + ext_raw[lt][var]
+                for var in config.data.out_variable
+            }
             for lt in range(1, max_forecast_days + 1)
         }
         comb_avg = {}
@@ -721,16 +676,20 @@ def main():
             for var in config.data.out_variable:
                 ml = comb_raw[lt][var]
                 comb_avg[lt][var] = {
-                    'rmse':    np.mean([m['rmse']    for m in ml]),
-                    'mae':     np.mean([m['mae']     for m in ml]),
-                    'r2':      np.mean([m['r2']      for m in ml]),
-                    'pearson': np.mean([m['pearson'] for m in ml]),
+                    "rmse": np.mean([m["rmse"] for m in ml]),
+                    "mae": np.mean([m["mae"] for m in ml]),
+                    "r2": np.mean([m["r2"] for m in ml]),
+                    "pearson": np.mean([m["pearson"] for m in ml]),
                 }
         label = f"{start_date} to {args.extra_start_date}+{args.extra_num_days}d"
-        save_forecast_metrics(comb_avg, str(out_dir / 'forecast_metrics_combined.txt'),
-                              config, label, num_eval_days + ext_eval_days)
+        save_forecast_metrics(
+            comb_avg,
+            str(out_dir / "forecast_metrics_combined.txt"),
+            config,
+            label,
+            num_eval_days + ext_eval_days,
+        )
         print(f"Saved: {out_dir}/forecast_metrics_combined.txt")
-
     print("\n=== FNO Evaluation Complete ===")
 
 

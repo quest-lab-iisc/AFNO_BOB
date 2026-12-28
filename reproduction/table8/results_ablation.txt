@@ -1,0 +1,279 @@
+
+Experiment Results
+Model Filename: saved_models/BOB_model_input_oc_['thetao', 'so', 'uo', 'vo', 'zos']_atm_['ssr', 'tp', 'u10', 'v10', 'msl', 'tcc']_output_['thetao', 'so', 'uo', 'vo', 'zos']_patch_[8, 8]_emd_dim_768_afno_layers_3_blocks_8_hd_768mlp_in_768_hd_3072_lr_0.001.pth
+
+RMSE DAY: 1
+Temperature Metrics - RMSE Mean: 0.12728757580183478 RMSE Std: 0.02332571900680146
+Temperature Metrics - MAE Mean: 0.08059517431091377 MAE Std: 0.017429060790055927
+Temperature Metrics - R2 Mean: 0.9562110579690403 R2 Std: 0.027537124263165503
+Temperature Metrics - Correlation Mean: 0.9796011794658388 Correlation Std: 0.012468029382297833
+
+Salinity Metrics - RMSE Mean: 0.2411169401074044 RMSE Std: 0.09116923491833213
+Salinity Metrics - MAE Mean: 0.08905540078419338 MAE Std: 0.03266300439504195
+Salinity Metrics - R2 Mean: 0.9813305132108593 R2 Std: 0.013600398413779514
+Salinity Metrics - Correlation Mean: 0.9911307129807042 Correlation Std: 0.006433439407692199
+
+U Velocity Metrics - RMSE Mean: 0.05360593440038801 RMSE Std: 0.012341226440492285
+U Velocity Metrics - MAE Mean: 0.038999514365506964 MAE Std: 0.007232355810344966
+U Velocity Metrics - R2 Mean: 0.9396736131550132 R2 Std: 0.03009373374151579
+U Velocity Metrics - Correlation Mean: 0.9705682522782325 Correlation Std: 0.01524289320031355
+
+V Velocity Metrics - RMSE Mean: 0.054345321560399354 RMSE Std: 0.013566397276421524
+V Velocity Metrics - MAE Mean: 0.039457450714979976 MAE Std: 0.008013545502656604
+V Velocity Metrics - R2 Mean: 0.9358950429122278 R2 Std: 0.024408706232605985
+V Velocity Metrics - Correlation Mean: 0.9689977056804182 Correlation Std: 0.012614536240339385
+
+Height Metrics - RMSE Mean: 0.017337775893335187 RMSE Std: 0.0046758127069900035
+Height Metrics - MAE Mean: 0.009295495899673129 MAE Std: 0.0024730036773030935
+Height Metrics - R2 Mean: 0.9633877293225446 R2 Std: 0.013754861280281363
+Height Metrics - Correlation Mean: 0.9834175671905862 Correlation Std: 0.005722956029677372
+
+----------------------------------------------------------------------------------------------------
+
+Experiment Results
+Model Filename: saved_models/BOB_model_mean_zos_input_oc_['thetao', 'so', 'uo', 'vo', 'zos']_atm_['ssr', 'tp', 'u10', 'v10', 'msl', 'tcc']_output_['thetao', 'so', 'uo', 'vo', 'zos']_patch_[16, 16]_emd_dim_768_afno_layers_3_blocks_8_hd_768mlp_in_768_hd_3072_lr_0.001.pth
+
+RMSE DAY: 1
+Temperature Metrics - RMSE Mean: 0.1415969699755729 RMSE Std: 0.02563912535926101
+Temperature Metrics - MAE Mean: 0.09152282410656198 MAE Std: 0.018344583101072242
+Temperature Metrics - R2 Mean: 0.9465937518566157 R2 Std: 0.03253388285903016
+Temperature Metrics - Correlation Mean: 0.9750009680226934 Correlation Std: 0.014726369806960562
+
+Salinity Metrics - RMSE Mean: 0.2712372572393403 RMSE Std: 0.10804972709872282
+Salinity Metrics - MAE Mean: 0.10947882302247056 MAE Std: 0.04043270479007172
+Salinity Metrics - R2 Mean: 0.9775987555344865 R2 Std: 0.014282287320055882
+Salinity Metrics - Correlation Mean: 0.9892728593361091 Correlation Std: 0.006763504682355776
+
+U Velocity Metrics - RMSE Mean: 0.06246726979005859 RMSE Std: 0.014504339721041594
+U Velocity Metrics - MAE Mean: 0.045896674807173604 MAE Std: 0.008620839994045325
+U Velocity Metrics - R2 Mean: 0.9180167644269484 R2 Std: 0.04183922448054178
+U Velocity Metrics - Correlation Mean: 0.9603251247168489 Correlation Std: 0.021145839164507647
+
+V Velocity Metrics - RMSE Mean: 0.06216710330593414 RMSE Std: 0.015678985355467648
+V Velocity Metrics - MAE Mean: 0.045335888134141016 MAE Std: 0.009186015349459046
+V Velocity Metrics - R2 Mean: 0.9160121097804015 R2 Std: 0.03352862892089026
+V Velocity Metrics - Correlation Mean: 0.9589189514749709 Correlation Std: 0.017560896862285704
+
+Height Metrics - RMSE Mean: 0.018310017088493332 RMSE Std: 0.004791752296418723
+Height Metrics - MAE Mean: 0.010226132219895736 MAE Std: 0.0024884209391103297
+Height Metrics - R2 Mean: 0.9592136642364075 R2 Std: 0.0144762037313632
+Height Metrics - Correlation Mean: 0.9814328785768739 Correlation Std: 0.006029675198783401
+
+----------------------------------------------------------------------------------------------------
+
+Experiment Results
+Model Filename: saved_models/BOB_model_mean_zos_input_oc_['thetao', 'so', 'uo', 'vo', 'zos']_atm_['ssr', 'tp', 'u10', 'v10', 'msl', 'tcc']_output_['thetao', 'so', 'uo', 'vo', 'zos']_patch_[4, 4]_emd_dim_768_afno_layers_3_blocks_8_hd_768mlp_in_768_hd_3072_lr_0.001.pth
+
+RMSE DAY: 1
+Temperature Metrics - RMSE Mean: 0.1314124325588998 RMSE Std: 0.02407386935684772
+Temperature Metrics - MAE Mean: 0.08616087433159404 MAE Std: 0.01873723846851893
+Temperature Metrics - R2 Mean: 0.9527944971182666 R2 Std: 0.02982518320704715
+Temperature Metrics - Correlation Mean: 0.978300953651178 Correlation Std: 0.013406754480831262
+
+Salinity Metrics - RMSE Mean: 0.2501524084242477 RMSE Std: 0.08611890698934166
+Salinity Metrics - MAE Mean: 0.1077913999064165 MAE Std: 0.02972683109116495
+Salinity Metrics - R2 Mean: 0.9787059662240294 R2 Std: 0.01696170087883448
+Salinity Metrics - Correlation Mean: 0.9903747179386919 Correlation Std: 0.007547232168486964
+
+U Velocity Metrics - RMSE Mean: 0.07039973731394654 RMSE Std: 0.017876441778697256
+U Velocity Metrics - MAE Mean: 0.05284723131062817 MAE Std: 0.012942852393421796
+U Velocity Metrics - R2 Mean: 0.894897185172013 R2 Std: 0.054871583197690935
+U Velocity Metrics - Correlation Mean: 0.9589879701357595 Correlation Std: 0.021816276057133734
+
+V Velocity Metrics - RMSE Mean: 0.060667640251578635 RMSE Std: 0.014742882770872682
+V Velocity Metrics - MAE Mean: 0.04471712148225487 MAE Std: 0.008924884355044698
+V Velocity Metrics - R2 Mean: 0.9197946718400399 R2 Std: 0.030971630722028468
+V Velocity Metrics - Correlation Mean: 0.961303679102124 Correlation Std: 0.016041115487948527
+
+Height Metrics - RMSE Mean: 0.02179305196225788 RMSE Std: 0.004064530801904424
+Height Metrics - MAE Mean: 0.01388972716746973 MAE Std: 0.002631694627202856
+Height Metrics - R2 Mean: 0.9407272041415005 R2 Std: 0.019461545715097752
+Height Metrics - Correlation Mean: 0.9746755367462616 Correlation Std: 0.00705318767978465
+
+----------------------------------------------------------------------------------------------------
+
+Experiment Results
+Model Filename: saved_models/BOB_model_mean_zos_input_oc_['thetao', 'so', 'uo', 'vo', 'zos']_atm_['ssr', 'tp', 'u10', 'v10', 'msl', 'tcc']_output_['thetao', 'so', 'uo', 'vo', 'zos']_patch_[8, 8]_emd_dim_768_afno_layers_4_blocks_8_hd_768mlp_in_768_hd_3072_lr_0.001.pth
+
+RMSE DAY: 1
+Temperature Metrics - RMSE Mean: 0.12796878457029673 RMSE Std: 0.023519710642480863
+Temperature Metrics - MAE Mean: 0.08058334186481025 MAE Std: 0.017080351239012102
+Temperature Metrics - R2 Mean: 0.9559662958908158 R2 Std: 0.02711220106016665
+Temperature Metrics - Correlation Mean: 0.9793952276946934 Correlation Std: 0.012439161094623797
+
+Salinity Metrics - RMSE Mean: 0.24375862003473403 RMSE Std: 0.0947206704438521
+Salinity Metrics - MAE Mean: 0.09026943181743308 MAE Std: 0.034259191519123586
+Salinity Metrics - R2 Mean: 0.981182563956476 R2 Std: 0.013364403560715369
+Salinity Metrics - Correlation Mean: 0.9910505478422198 Correlation Std: 0.006333292661212218
+
+U Velocity Metrics - RMSE Mean: 0.054409334583752356 RMSE Std: 0.012485996142048686
+U Velocity Metrics - MAE Mean: 0.0394725019222485 MAE Std: 0.00735612061560395
+U Velocity Metrics - R2 Mean: 0.9380512766578933 R2 Std: 0.029757604087827173
+U Velocity Metrics - Correlation Mean: 0.9697076318150659 Correlation Std: 0.015085770056810353
+
+V Velocity Metrics - RMSE Mean: 0.05492247196589954 RMSE Std: 0.013791378595251536
+V Velocity Metrics - MAE Mean: 0.0396502530958494 MAE Std: 0.008101531435225807
+V Velocity Metrics - R2 Mean: 0.9346867752221517 R2 Std: 0.023961428001536215
+V Velocity Metrics - Correlation Mean: 0.9683329006835555 Correlation Std: 0.012283666307774456
+
+Height Metrics - RMSE Mean: 0.017618183965726463 RMSE Std: 0.0047295252122395775
+Height Metrics - MAE Mean: 0.009486166154194342 MAE Std: 0.0024748223724725326
+Height Metrics - R2 Mean: 0.9622701963152024 R2 Std: 0.013863276599901851
+Height Metrics - Correlation Mean: 0.9828927008183032 Correlation Std: 0.0056784459901119445
+
+----------------------------------------------------------------------------------------------------
+
+Experiment Results
+Model Filename: saved_models/BOB_model_mean_zos_input_oc_['thetao', 'so', 'uo', 'vo', 'zos']_atm_['ssr', 'tp', 'u10', 'v10', 'msl', 'tcc']_output_['thetao', 'so', 'uo', 'vo', 'zos']_patch_[8, 8]_emd_dim_768_afno_layers_2_blocks_8_hd_768mlp_in_768_hd_3072_lr_0.001.pth
+
+RMSE DAY: 1
+Temperature Metrics - RMSE Mean: 0.12865575202971677 RMSE Std: 0.023735837498438498
+Temperature Metrics - MAE Mean: 0.0815139329404566 MAE Std: 0.01721277587447782
+Temperature Metrics - R2 Mean: 0.955541975224108 R2 Std: 0.027243851515367595
+Temperature Metrics - Correlation Mean: 0.9793455786654501 Correlation Std: 0.012435882018738287
+
+Salinity Metrics - RMSE Mean: 0.24683251970341327 RMSE Std: 0.09514973216394032
+Salinity Metrics - MAE Mean: 0.09193875495952998 MAE Std: 0.03427962558234754
+Salinity Metrics - R2 Mean: 0.9807151061227343 R2 Std: 0.013640068014796532
+Salinity Metrics - Correlation Mean: 0.9908328147397976 Correlation Std: 0.006434036509976017
+
+U Velocity Metrics - RMSE Mean: 0.05871826665428565 RMSE Std: 0.014016942254972116
+U Velocity Metrics - MAE Mean: 0.042994547500386275 MAE Std: 0.008209052861175542
+U Velocity Metrics - R2 Mean: 0.9274806433680658 R2 Std: 0.038092880893949285
+U Velocity Metrics - Correlation Mean: 0.9650076333696764 Correlation Std: 0.019371032016167754
+
+V Velocity Metrics - RMSE Mean: 0.05872714215447925 RMSE Std: 0.015023068169570475
+V Velocity Metrics - MAE Mean: 0.042800011120679514 MAE Std: 0.008929126499641853
+V Velocity Metrics - R2 Mean: 0.9249553798037351 R2 Std: 0.030762973077690763
+V Velocity Metrics - Correlation Mean: 0.963423552130639 Correlation Std: 0.01603694259603075
+
+Height Metrics - RMSE Mean: 0.01776826259994159 RMSE Std: 0.0047117957113791565
+Height Metrics - MAE Mean: 0.009669019724023271 MAE Std: 0.0024932576539412376
+Height Metrics - R2 Mean: 0.9616008474801938 R2 Std: 0.013937993763466047
+Height Metrics - Correlation Mean: 0.9826593167395947 Correlation Std: 0.00574487556876822
+
+----------------------------------------------------------------------------------------------------
+
+Experiment Results
+Model Filename: saved_models/BOB_model_mean_zos_input_oc_['thetao', 'so', 'uo', 'vo', 'zos']_atm_['ssr', 'tp', 'u10', 'v10', 'msl', 'tcc']_output_['thetao', 'so', 'uo', 'vo', 'zos']_patch_[8, 8]_emd_dim_768_afno_layers_3_blocks_8_hd_768mlp_in_768_hd_3072_lr_0.001_st_0.1.pth
+
+RMSE DAY: 1
+Temperature Metrics - RMSE Mean: 0.12943578266493885 RMSE Std: 0.023803850657075774
+Temperature Metrics - MAE Mean: 0.08220927906018767 MAE Std: 0.01781222758358429
+Temperature Metrics - R2 Mean: 0.9548959023648103 R2 Std: 0.028057646054384457
+Temperature Metrics - Correlation Mean: 0.9789446828115967 Correlation Std: 0.012779684264939518
+
+Salinity Metrics - RMSE Mean: 0.24913894625067406 RMSE Std: 0.09681307132165992
+Salinity Metrics - MAE Mean: 0.09374454826609234 MAE Std: 0.03499439320128857
+Salinity Metrics - R2 Mean: 0.9804198976578029 R2 Std: 0.013779333259029532
+Salinity Metrics - Correlation Mean: 0.9906844631704864 Correlation Std: 0.006476928880786156
+
+U Velocity Metrics - RMSE Mean: 0.05894832823769144 RMSE Std: 0.01452645893825471
+U Velocity Metrics - MAE Mean: 0.04323853863814228 MAE Std: 0.0086053216916812
+U Velocity Metrics - R2 Mean: 0.9266450905852937 R2 Std: 0.04032822540822759
+U Velocity Metrics - Correlation Mean: 0.964522576130037 Correlation Std: 0.02046196908154765
+
+V Velocity Metrics - RMSE Mean: 0.059039584297510744 RMSE Std: 0.01504943434176183
+V Velocity Metrics - MAE Mean: 0.042984734270072225 MAE Std: 0.00905633310697635
+V Velocity Metrics - R2 Mean: 0.9241842183572894 R2 Std: 0.030786695868560855
+V Velocity Metrics - Correlation Mean: 0.9630391196396629 Correlation Std: 0.016118214189573713
+
+Height Metrics - RMSE Mean: 0.01777793366776012 RMSE Std: 0.004709833961736509
+Height Metrics - MAE Mean: 0.009684128521822958 MAE Std: 0.0024307023258414496
+Height Metrics - R2 Mean: 0.9615427994913522 R2 Std: 0.013969855385678567
+Height Metrics - Correlation Mean: 0.982484821856527 Correlation Std: 0.005864722620857854
+
+----------------------------------------------------------------------------------------------------
+
+Experiment Results
+Model Filename: saved_models/BOB_model_mean_zos_input_oc_['thetao', 'so', 'uo', 'vo', 'zos']_atm_['ssr', 'tp', 'u10', 'v10', 'msl', 'tcc']_output_['thetao', 'so', 'uo', 'vo', 'zos']_patch_[8, 8]_emd_dim_768_afno_layers_3_blocks_8_hd_768mlp_in_768_hd_3072_lr_0.001_st_0.0001.pth
+
+RMSE DAY: 1
+Temperature Metrics - RMSE Mean: 0.12834857158311405 RMSE Std: 0.023718770688263818
+Temperature Metrics - MAE Mean: 0.0814401170482191 MAE Std: 0.017728309950066284
+Temperature Metrics - R2 Mean: 0.9554279417373666 R2 Std: 0.02820271759343516
+Temperature Metrics - Correlation Mean: 0.9792880844699885 Correlation Std: 0.012690046594358944
+
+Salinity Metrics - RMSE Mean: 0.24266516200183308 RMSE Std: 0.09227753491226541
+Salinity Metrics - MAE Mean: 0.09054480532603154 MAE Std: 0.03302788841341471
+Salinity Metrics - R2 Mean: 0.9812016209877582 R2 Std: 0.013518379627130548
+Salinity Metrics - Correlation Mean: 0.991069369521853 Correlation Std: 0.006408846537582469
+
+U Velocity Metrics - RMSE Mean: 0.05569836893136816 RMSE Std: 0.013068527235946049
+U Velocity Metrics - MAE Mean: 0.040746264246813796 MAE Std: 0.0076879464288817385
+U Velocity Metrics - R2 Mean: 0.9346597410174154 R2 Std: 0.03376530888533088
+U Velocity Metrics - Correlation Mean: 0.9682869254318532 Correlation Std: 0.017074467049914086
+
+V Velocity Metrics - RMSE Mean: 0.05548443323228252 RMSE Std: 0.013841105898645982
+V Velocity Metrics - MAE Mean: 0.04038495643719637 MAE Std: 0.008246497283820561
+V Velocity Metrics - R2 Mean: 0.9331253497216495 R2 Std: 0.02554642033998997
+V Velocity Metrics - Correlation Mean: 0.9674625959601912 Correlation Std: 0.013191467144964037
+
+Height Metrics - RMSE Mean: 0.017552853199374732 RMSE Std: 0.0046174510928962565
+Height Metrics - MAE Mean: 0.00953054182120253 MAE Std: 0.002505969972874124
+Height Metrics - R2 Mean: 0.9624470606176234 R2 Std: 0.013824352835091713
+Height Metrics - Correlation Mean: 0.9830686543323878 Correlation Std: 0.0055152798908672356
+
+----------------------------------------------------------------------------------------------------
+
+Experiment Results
+Model Filename: saved_models/BOB_model_mean_zos_input_oc_['thetao', 'so', 'uo', 'vo', 'zos']_atm_['ssr', 'tp', 'u10', 'v10', 'msl', 'tcc']_output_['thetao', 'so', 'uo', 'vo', 'zos']_patch_[8, 8]_emd_dim_384_afno_layers_3_blocks_8_hd_384mlp_in_384_hd_1536_lr_0.001_st_0.01.pth
+
+RMSE DAY: 1
+Temperature Metrics - RMSE Mean: 0.1320326045707552 RMSE Std: 0.02434468734909562
+Temperature Metrics - MAE Mean: 0.08335086059047608 MAE Std: 0.017799522231765938
+Temperature Metrics - R2 Mean: 0.9533036093108103 R2 Std: 0.028483111700245645
+Temperature Metrics - Correlation Mean: 0.9782370917888957 Correlation Std: 0.013002638142320486
+
+Salinity Metrics - RMSE Mean: 0.2540040324585881 RMSE Std: 0.101565684782286
+Salinity Metrics - MAE Mean: 0.09392981365614042 MAE Std: 0.03562496047451494
+Salinity Metrics - R2 Mean: 0.9800747900497366 R2 Std: 0.013399772832487764
+Salinity Metrics - Correlation Mean: 0.9905272207926764 Correlation Std: 0.006380703450461013
+
+U Velocity Metrics - RMSE Mean: 0.059352960050496 RMSE Std: 0.013995346706879111
+U Velocity Metrics - MAE Mean: 0.04347686270262804 MAE Std: 0.008234171567555387
+U Velocity Metrics - R2 Mean: 0.9258422216950888 R2 Std: 0.03886419064926085
+U Velocity Metrics - Correlation Mean: 0.9643198879430386 Correlation Std: 0.019638729712952156
+
+V Velocity Metrics - RMSE Mean: 0.05910568674904349 RMSE Std: 0.014867660512062508
+V Velocity Metrics - MAE Mean: 0.0430299498106214 MAE Std: 0.009025531522346343
+V Velocity Metrics - R2 Mean: 0.9241336413345121 R2 Std: 0.029611112289019786
+V Velocity Metrics - Correlation Mean: 0.962945571114101 Correlation Std: 0.015344198157225188
+
+Height Metrics - RMSE Mean: 0.018312646173539025 RMSE Std: 0.004930068260656476
+Height Metrics - MAE Mean: 0.00998948165505222 MAE Std: 0.002611275940704419
+Height Metrics - R2 Mean: 0.959274170457642 R2 Std: 0.01479273467872461
+Height Metrics - Correlation Mean: 0.9815473432560833 Correlation Std: 0.0060707763067684795
+
+----------------------------------------------------------------------------------------------------
+
+Experiment Results
+Model Filename: saved_models/BOB_model_mean_zos_input_oc_['thetao', 'so', 'uo', 'vo', 'zos']_atm_['ssr', 'tp', 'u10', 'v10', 'msl', 'tcc']_output_['thetao', 'so', 'uo', 'vo', 'zos']_patch_[8, 8]_emd_dim_192_afno_layers_3_blocks_8_hd_192mlp_in_192_hd_768_lr_0.001_st_0.01.pth
+
+RMSE DAY: 1
+Temperature Metrics - RMSE Mean: 0.13024742479139992 RMSE Std: 0.02418489097258413
+Temperature Metrics - MAE Mean: 0.08267353542859016 MAE Std: 0.01740204343711346
+Temperature Metrics - R2 Mean: 0.9546282542813 R2 Std: 0.027448041345298258
+Temperature Metrics - Correlation Mean: 0.9788509819057 Correlation Std: 0.012618551362102423
+
+Salinity Metrics - RMSE Mean: 0.2477365584541415 RMSE Std: 0.09823202448460666
+Salinity Metrics - MAE Mean: 0.09312717543548665 MAE Std: 0.033763798080410946
+Salinity Metrics - R2 Mean: 0.9809018169342241 R2 Std: 0.013034928469514172
+Salinity Metrics - Correlation Mean: 0.9909361588729928 Correlation Std: 0.00620031798718723
+
+U Velocity Metrics - RMSE Mean: 0.0568039674542069 RMSE Std: 0.012783731819047621
+U Velocity Metrics - MAE Mean: 0.04150756809364973 MAE Std: 0.0076493599491955794
+U Velocity Metrics - R2 Mean: 0.9322554632676322 R2 Std: 0.032920735026483725
+U Velocity Metrics - Correlation Mean: 0.9678765136158362 Correlation Std: 0.016739617597079152
+
+V Velocity Metrics - RMSE Mean: 0.057168076508020915 RMSE Std: 0.014066708662329966
+V Velocity Metrics - MAE Mean: 0.04155827967101033 MAE Std: 0.008342006889868393
+V Velocity Metrics - R2 Mean: 0.9290798444299678 R2 Std: 0.026982788295748
+V Velocity Metrics - Correlation Mean: 0.9658333280787157 Correlation Std: 0.014102882133146597
+
+Height Metrics - RMSE Mean: 0.018909508180088637 RMSE Std: 0.00530204141966046
+Height Metrics - MAE Mean: 0.01117529480775919 MAE Std: 0.0036290927734921167
+Height Metrics - R2 Mean: 0.9564660989851386 R2 Std: 0.01726236065272958
+Height Metrics - Correlation Mean: 0.9824784720529189 Correlation Std: 0.0056892843038173005
+
+----------------------------------------------------------------------------------------------------

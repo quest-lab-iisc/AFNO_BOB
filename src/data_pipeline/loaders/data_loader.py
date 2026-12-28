@@ -1,6 +1,7 @@
 """
 Data loading orchestration
 """
+
 import xarray as xr
 import numpy as np
 import torch
@@ -60,7 +61,7 @@ def load_and_prepare_data(config, k_steps: int = 1):
     mean = {}
 
     # Ocean variables
-    for var in ['thetao', 'so', 'uo', 'vo', 'zos']:
+    for var in ["thetao", "so", "uo", "vo", "zos"]:
         mean_file = f"{mean_dir}/mean_{var}_1993_2018_all_months.npy"
         try:
             mean[var] = np.load(mean_file)
@@ -69,7 +70,7 @@ def load_and_prepare_data(config, k_steps: int = 1):
             print(f"Warning: Mean file not found for {var}, using None")
 
     # Atmospheric variables
-    for var in ['ssr', 'tp', 'u10', 'v10', 'msl', 'tcc']:
+    for var in ["ssr", "tp", "u10", "v10", "msl", "tcc"]:
         mean_file = f"{mean_dir}/{var}_mean_1993_2018_all_months.npy"
         try:
             mean[var] = np.load(mean_file)
@@ -80,11 +81,11 @@ def load_and_prepare_data(config, k_steps: int = 1):
     # Load land-sea mask
     print("\n### Creating Land-Sea Mask ###\n")
     data_dir = config.data.data_dir
-    file_path = Path(data_dir) / f'{config.data.file_prefix}.nc'
-    mask_data = xr.open_dataset(file_path)['thetao'].values
+    file_path = Path(data_dir) / f"{config.data.file_prefix}.nc"
+    mask_data = xr.open_dataset(file_path)["thetao"].values
     dataset_length, mask = create_mask(mask_data)
     mask = torch.tensor(mask)
-    mask = F.interpolate(mask, size=(224, 224), mode='bilinear', align_corners=False)
+    mask = F.interpolate(mask, size=(224, 224), mode="bilinear", align_corners=False)
 
     # Create transform
     print("\n### Initializing Transform ###\n")
@@ -92,24 +93,36 @@ def load_and_prepare_data(config, k_steps: int = 1):
 
     # Split indices by year
     print("\n### Splitting Indices by Year ###\n")
-    train_indices, val_indices, test_indices, train_indices_atm, val_indices_atm, test_indices_atm = \
-        split_indices_by_year(config)
+    (
+        train_indices,
+        val_indices,
+        test_indices,
+        train_indices_atm,
+        val_indices_atm,
+        test_indices_atm,
+    ) = split_indices_by_year(config)
 
     # Create datasets — val and test always use single-step format (k_steps=1)
-    train_dataset = NetCDFDataset(config, mean, transform, train_indices, train_indices_atm,
-                                  k_steps=k_steps)
-    val_dataset   = NetCDFDataset(config, mean, transform, val_indices, val_indices_atm,
-                                  k_steps=1)
-    test_dataset  = NetCDFDataset(config, mean, transform, test_indices, test_indices_atm,
-                                  k_steps=1)
+    train_dataset = NetCDFDataset(
+        config, mean, transform, train_indices, train_indices_atm, k_steps=k_steps
+    )
+    val_dataset = NetCDFDataset(
+        config, mean, transform, val_indices, val_indices_atm, k_steps=1
+    )
+    test_dataset = NetCDFDataset(
+        config, mean, transform, test_indices, test_indices_atm, k_steps=1
+    )
 
     # Create dataloaders
     print("\n### Creating DataLoaders ###\n")
-    train_loader = DataLoader(train_dataset, batch_size=config.data.batch_size,
-                              shuffle=config.data.shuffle)
-    val_loader = DataLoader(val_dataset, batch_size=config.data.batch_size,
-                           shuffle=config.data.shuffle)
-    test_loader = DataLoader(test_dataset, batch_size=config.data.batch_size,
-                            shuffle=config.data.shuffle)
+    train_loader = DataLoader(
+        train_dataset, batch_size=config.data.batch_size, shuffle=config.data.shuffle
+    )
+    val_loader = DataLoader(
+        val_dataset, batch_size=config.data.batch_size, shuffle=config.data.shuffle
+    )
+    test_loader = DataLoader(
+        test_dataset, batch_size=config.data.batch_size, shuffle=config.data.shuffle
+    )
 
     return train_loader, val_loader, test_loader, mask

@@ -1,6 +1,7 @@
 """
 Ocean state visualization with cartopy
 """
+
 import numpy as np
 import matplotlib.pyplot as plt
 import cartopy.crs as ccrs
@@ -12,6 +13,7 @@ class OceanPlotter:
     """
     Visualization class for ocean variables with prediction comparison
     """
+
     def __init__(self, config, lon_range=None, lat_range=None):
         """
         Initialize ocean plotter
@@ -27,15 +29,23 @@ class OceanPlotter:
 
         # Variable metadata
         self.var_metadata = {
-            'thetao': {'name': 'Temperature', 'units': '°C', 'cmap': 'RdYlBu_r'},
-            'so': {'name': 'Salinity', 'units': 'psu', 'cmap': 'viridis'},
-            'uo': {'name': 'Zonal Velocity', 'units': 'm/s', 'cmap': 'RdBu_r'},
-            'vo': {'name': 'Meridional Velocity', 'units': 'm/s', 'cmap': 'RdBu_r'},
-            'zos': {'name': 'Sea Surface Height', 'units': 'm', 'cmap': 'coolwarm'}
+            "thetao": {"name": "Temperature", "units": "°C", "cmap": "RdYlBu_r"},
+            "so": {"name": "Salinity", "units": "psu", "cmap": "viridis"},
+            "uo": {"name": "Zonal Velocity", "units": "m/s", "cmap": "RdBu_r"},
+            "vo": {"name": "Meridional Velocity", "units": "m/s", "cmap": "RdBu_r"},
+            "zos": {"name": "Sea Surface Height", "units": "m", "cmap": "coolwarm"},
         }
 
-    def plot_comparison(self, prediction, ground_truth, variable, date_str,
-                       save_path, vmin=None, vmax=None):
+    def plot_comparison(
+        self,
+        prediction,
+        ground_truth,
+        variable,
+        date_str,
+        save_path,
+        vmin=None,
+        vmax=None,
+    ):
         """
         Plot prediction, ground truth, difference, and relative difference
 
@@ -49,9 +59,9 @@ class OceanPlotter:
             vmax: Maximum value for colorbar (optional)
         """
         # Get variable metadata
-        meta = self.var_metadata.get(variable, {
-            'name': variable, 'units': '', 'cmap': 'viridis'
-        })
+        meta = self.var_metadata.get(
+            variable, {"name": variable, "units": "", "cmap": "viridis"}
+        )
 
         # Compute differences
         diff = prediction - ground_truth
@@ -89,49 +99,104 @@ class OceanPlotter:
         # --- Subplot 1: Prediction ---
         ax1 = fig.add_subplot(gs[0, 0], projection=projection)
         self._setup_map(ax1)
-        im1 = ax1.contourf(lon_grid, lat_grid, prediction,
-                          levels=20, cmap=meta['cmap'],
-                          vmin=vmin, vmax=vmax, transform=projection)
-        ax1.set_title(f"Prediction\n{meta['name']}", fontsize=10, fontweight='bold')
-        plt.colorbar(im1, ax=ax1, orientation='horizontal', pad=0.05,
-                    fraction=0.046, label=meta['units'])
+        im1 = ax1.contourf(
+            lon_grid,
+            lat_grid,
+            prediction,
+            levels=20,
+            cmap=meta["cmap"],
+            vmin=vmin,
+            vmax=vmax,
+            transform=projection,
+        )
+        ax1.set_title(f"Prediction\n{meta['name']}", fontsize=10, fontweight="bold")
+        plt.colorbar(
+            im1,
+            ax=ax1,
+            orientation="horizontal",
+            pad=0.05,
+            fraction=0.046,
+            label=meta["units"],
+        )
 
         # --- Subplot 2: Ground Truth ---
         ax2 = fig.add_subplot(gs[0, 1], projection=projection)
         self._setup_map(ax2)
-        im2 = ax2.contourf(lon_grid, lat_grid, ground_truth,
-                          levels=20, cmap=meta['cmap'],
-                          vmin=vmin, vmax=vmax, transform=projection)
-        ax2.set_title(f"Ground Truth\n{meta['name']}", fontsize=10, fontweight='bold')
-        plt.colorbar(im2, ax=ax2, orientation='horizontal', pad=0.05,
-                    fraction=0.046, label=meta['units'])
+        im2 = ax2.contourf(
+            lon_grid,
+            lat_grid,
+            ground_truth,
+            levels=20,
+            cmap=meta["cmap"],
+            vmin=vmin,
+            vmax=vmax,
+            transform=projection,
+        )
+        ax2.set_title(f"Ground Truth\n{meta['name']}", fontsize=10, fontweight="bold")
+        plt.colorbar(
+            im2,
+            ax=ax2,
+            orientation="horizontal",
+            pad=0.05,
+            fraction=0.046,
+            label=meta["units"],
+        )
 
         # --- Subplot 3: Difference (Pred - Truth) ---
         ax3 = fig.add_subplot(gs[1, 0], projection=projection)
         self._setup_map(ax3)
-        im3 = ax3.contourf(lon_grid, lat_grid, diff,
-                          levels=20, cmap='RdBu_r',
-                          vmin=diff_min, vmax=diff_max, transform=projection)
-        ax3.set_title(f"Difference\n(Pred - Truth)", fontsize=10, fontweight='bold')
-        plt.colorbar(im3, ax=ax3, orientation='horizontal', pad=0.05,
-                    fraction=0.046, label=meta['units'])
+        im3 = ax3.contourf(
+            lon_grid,
+            lat_grid,
+            diff,
+            levels=20,
+            cmap="RdBu_r",
+            vmin=diff_min,
+            vmax=diff_max,
+            transform=projection,
+        )
+        ax3.set_title(f"Difference\n(Pred - Truth)", fontsize=10, fontweight="bold")
+        plt.colorbar(
+            im3,
+            ax=ax3,
+            orientation="horizontal",
+            pad=0.05,
+            fraction=0.046,
+            label=meta["units"],
+        )
 
         # --- Subplot 4: Relative Difference ---
         ax4 = fig.add_subplot(gs[1, 1], projection=projection)
         self._setup_map(ax4)
-        im4 = ax4.contourf(lon_grid, lat_grid, relative_diff,
-                          levels=20, cmap='RdBu_r',
-                          vmin=rel_diff_min, vmax=rel_diff_max, transform=projection)
-        ax4.set_title(f"Relative Difference\n(Diff / |Truth|)", fontsize=10, fontweight='bold')
-        plt.colorbar(im4, ax=ax4, orientation='horizontal', pad=0.05,
-                    fraction=0.046, label='Fraction')
+        im4 = ax4.contourf(
+            lon_grid,
+            lat_grid,
+            relative_diff,
+            levels=20,
+            cmap="RdBu_r",
+            vmin=rel_diff_min,
+            vmax=rel_diff_max,
+            transform=projection,
+        )
+        ax4.set_title(
+            f"Relative Difference\n(Diff / |Truth|)", fontsize=10, fontweight="bold"
+        )
+        plt.colorbar(
+            im4,
+            ax=ax4,
+            orientation="horizontal",
+            pad=0.05,
+            fraction=0.046,
+            label="Fraction",
+        )
 
         # Main title
-        fig.suptitle(f'{variable.upper()} - {date_str}',
-                    fontsize=12, fontweight='bold', y=0.98)
+        fig.suptitle(
+            f"{variable.upper()} - {date_str}", fontsize=12, fontweight="bold", y=0.98
+        )
 
         # Save figure
-        plt.savefig(save_path, dpi=300, bbox_inches='tight')
+        plt.savefig(save_path, dpi=300, bbox_inches="tight")
         plt.close(fig)
 
     def _setup_map(self, ax):
@@ -142,19 +207,28 @@ class OceanPlotter:
             ax: Matplotlib axis with cartopy projection
         """
         # Set extent
-        ax.set_extent([self.lon_range[0], self.lon_range[1],
-                      self.lat_range[0], self.lat_range[1]],
-                     crs=ccrs.PlateCarree())
+        ax.set_extent(
+            [
+                self.lon_range[0],
+                self.lon_range[1],
+                self.lat_range[0],
+                self.lat_range[1],
+            ],
+            crs=ccrs.PlateCarree(),
+        )
 
         # Add features
-        ax.add_feature(cfeature.LAND, facecolor='lightgray', edgecolor='black', linewidth=0.5)
+        ax.add_feature(
+            cfeature.LAND, facecolor="lightgray", edgecolor="black", linewidth=0.5
+        )
         ax.add_feature(cfeature.COASTLINE, linewidth=0.5)
-        ax.add_feature(cfeature.BORDERS, linewidth=0.3, linestyle='--', alpha=0.5)
+        ax.add_feature(cfeature.BORDERS, linewidth=0.3, linestyle="--", alpha=0.5)
 
         # Add gridlines
-        gl = ax.gridlines(draw_labels=True, linewidth=0.5, color='gray',
-                         alpha=0.5, linestyle='--')
+        gl = ax.gridlines(
+            draw_labels=True, linewidth=0.5, color="gray", alpha=0.5, linestyle="--"
+        )
         gl.top_labels = False
         gl.right_labels = False
-        gl.xlabel_style = {'size': 8}
-        gl.ylabel_style = {'size': 8}
+        gl.xlabel_style = {"size": 8}
+        gl.ylabel_style = {"size": 8}

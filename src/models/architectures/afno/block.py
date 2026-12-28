@@ -2,6 +2,7 @@
 AFNO Transformer Block
 Combines AFNO2D with MLP and residual connections
 """
+
 import torch
 import torch.nn as nn
 
@@ -13,6 +14,7 @@ class AFNOBlock(nn.Module):
     """
     AFNO Block with normalization, Fourier operator, and MLP
     """
+
     def __init__(self, config, act_layer=nn.GELU, norm_layer=nn.LayerNorm):
         super().__init__()
         self.norm1 = norm_layer(config.data.emd_dim)

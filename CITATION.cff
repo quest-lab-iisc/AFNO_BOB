@@ -1,8 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this code or the trained models, please cite them as below."
 title: "AFNO_BOB: Fourier neural operators for Bay of Bengal surface ocean forecasting"
-version: "2.0"
-date-released: 2026-10-01
+version: "3.0"
 license: CC-BY-4.0
 repository-code: "https://github.com/quest-lab-iisc/AFNO_BOB"
 authors:

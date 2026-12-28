@@ -22,6 +22,7 @@ Example:
     ...                   var_weights=[2.0, 1.5, 1.0, 1.0, 0.5])
     >>> trainer.train(train_loader, val_loader, loss_fn, optimizer, scheduler)
 """
+
 import os
 import csv
 import torch
@@ -41,7 +42,7 @@ class Trainer:
         model (torch.nn.Module): Model to train.
         mask (torch.Tensor): Land-sea mask.
         config: Configuration object.
-        data_processor: Unused legacy argument (kept for API compatibility).
+        data_processor: Optional data processor.
         start_epoch (int): First epoch index (for resumption).
         best_val_loss (float): Baseline validation loss (for resumption).
         rollout_steps (int): Autoregressive rollout horizon (default 1).
@@ -52,9 +53,17 @@ class Trainer:
         >>> trainer.train(train_loader, val_loader, nn.L1Loss(), optimizer, scheduler)
     """
 
-    def __init__(self, model, mask, config, data_processor=None, start_epoch=0,
-                 best_val_loss=float('inf'), rollout_steps: int = 1,
-                 var_weights=None):
+    def __init__(
+        self,
+        model,
+        mask,
+        config,
+        data_processor=None,
+        start_epoch=0,
+        best_val_loss=float("inf"),
+        rollout_steps: int = 1,
+        var_weights=None,
+    ):
         """Initialise trainer and build the optional variable-weight tensor."""
         self.model = model
         self.n_epochs = config.opt.epochs
@@ -68,16 +77,17 @@ class Trainer:
         self.best_val_loss = best_val_loss
         self.rollout_steps = max(1, int(rollout_steps))
         # Number of atmospheric channels (0 for ocean-only models)
-        self.n_atm = getattr(config.data, 'atm_chs', 0)
+        self.n_atm = getattr(config.data, "atm_chs", 0)
         # Build per-variable loss weight tensor (1, out_ch, 1, 1)
         if var_weights is not None:
             w = torch.tensor(var_weights, dtype=torch.float32)
-            self.var_weight = w[None, :, None, None]   # broadcast over batch, H, W
+            self.var_weight = w[None, :, None, None]  # broadcast over batch, H, W
         else:
             self.var_weight = None
 
-    def _apply_mask_and_weights(self, pred: torch.Tensor, target: torch.Tensor,
-                                 mask: torch.Tensor):
+    def _apply_mask_and_weights(
+        self, pred: torch.Tensor, target: torch.Tensor, mask: torch.Tensor
+    ):
         """Apply land-sea mask (and optional variable weights) to prediction and target.
 
         Args:
@@ -93,18 +103,20 @@ class Trainer:
         """
         if self.n_atm > 0:
             # Coupled model: atm channels unmasked, ocean channels masked
-            pred_m   = torch.cat([pred[:, :self.n_atm],
-                                   pred[:, self.n_atm:] * mask], dim=1)
-            target_m = torch.cat([target[:, :self.n_atm],
-                                   target[:, self.n_atm:] * mask], dim=1)
+            pred_m = torch.cat(
+                [pred[:, : self.n_atm], pred[:, self.n_atm :] * mask], dim=1
+            )
+            target_m = torch.cat(
+                [target[:, : self.n_atm], target[:, self.n_atm :] * mask], dim=1
+            )
         else:
-            pred_m   = pred * mask
+            pred_m = pred * mask
             target_m = target * mask
 
         # Optional per-variable weighting
         if self.var_weight is not None:
             w = self.var_weight.to(pred_m.device)
-            pred_m   = pred_m   * w
+            pred_m = pred_m * w
             target_m = target_m * w
 
         return pred_m, target_m
@@ -136,7 +148,7 @@ class Trainer:
         best_val_loss = self.best_val_loss
         train_losses = []
         val_losses = []
-        best_epoch = self.start_epoch if self.best_val_loss != float('inf') else 0
+        best_epoch = self.start_epoch if self.best_val_loss != float("inf") else 0
 
         for epoch in range(self.start_epoch, self.n_epochs):
             print(f"\nStarting epoch {epoch}:")
@@ -154,42 +166,44 @@ class Trainer:
                 # ----------------------------------------------------------------
                 if self.rollout_steps > 1:
                     input_frame, atm_sequence, ocean_sequence = batch
-                    input_frame    = input_frame.to(self.device)     # (B, 11, H, W)
-                    atm_sequence   = atm_sequence.to(self.device)    # (B, k-1, 6, H, W)
+                    input_frame = input_frame.to(self.device)  # (B, 11, H, W)
+                    atm_sequence = atm_sequence.to(self.device)  # (B, k-1, 6, H, W)
                     ocean_sequence = ocean_sequence.to(self.device)  # (B, k, 5, H, W)
 
                     total_step_loss = torch.tensor(0.0, device=self.device)
                     current_input = input_frame
                     for step in range(self.rollout_steps):
-                        pred = self.model(current_input)             # (B, 5, H, W)
-                        target_step = ocean_sequence[:, step]        # (B, 5, H, W)
+                        pred = self.model(current_input)  # (B, 5, H, W)
+                        target_step = ocean_sequence[:, step]  # (B, 5, H, W)
                         pred_m, target_m = self._apply_mask_and_weights(
-                            pred, target_step, mask)
+                            pred, target_step, mask
+                        )
                         total_step_loss = total_step_loss + loss_fn(pred_m, target_m)
                         # Build next input: next ERA5 atm + detached ocean prediction
                         if step < self.rollout_steps - 1:
-                            next_atm = atm_sequence[:, step]         # (B, 6, H, W)
+                            next_atm = atm_sequence[:, step]  # (B, 6, H, W)
                             current_input = torch.cat([next_atm, pred.detach()], dim=1)
 
                     loss = total_step_loss / self.rollout_steps
-                    data = input_frame   # for batch-size accounting
+                    data = input_frame  # for batch-size accounting
                 else:
                     data, output = batch
-                    data   = data.to(self.device)
+                    data = data.to(self.device)
                     output = output.to(self.device)
                     generated_data = self.model(data)
                     pred_m, target_m = self._apply_mask_and_weights(
-                        generated_data, output, mask)
+                        generated_data, output, mask
+                    )
                     loss = loss_fn(pred_m, target_m)
 
-                train_loss    += loss.item() * len(data)
+                train_loss += loss.item() * len(data)
                 total_samples += len(data)
 
                 optimizer.zero_grad()
                 loss.backward()
                 optimizer.step()
 
-                pbar.set_postfix({'loss': f'{loss.item():.6f}'})
+                pbar.set_postfix({"loss": f"{loss.item():.6f}"})
 
             train_loss /= total_samples
             train_losses.append(train_loss)
@@ -202,15 +216,16 @@ class Trainer:
 
                 pbar = tqdm(val_data_loader, desc=f"Epoch {epoch} [Val]")
                 for test_input, test_output in pbar:
-                    data_test   = test_input.to(self.device)
+                    data_test = test_input.to(self.device)
                     test_output = test_output.to(self.device)
                     output_test = self.model(data_test)
                     pred_m, target_m = self._apply_mask_and_weights(
-                        output_test, test_output, mask)
+                        output_test, test_output, mask
+                    )
                     loss_test = loss_fn(pred_m, target_m)
-                    test_loss     += loss_test.item() * len(data_test)
+                    test_loss += loss_test.item() * len(data_test)
                     total_samples += len(data_test)
-                    pbar.set_postfix({'loss': f'{loss_test.item():.6f}'})
+                    pbar.set_postfix({"loss": f"{loss_test.item():.6f}"})
 
                 test_loss /= total_samples
                 val_losses.append(test_loss)
@@ -218,9 +233,11 @@ class Trainer:
                 # Step scheduler
                 scheduler.step(test_loss)
 
-                print(f'Learning Rate: {optimizer.param_groups[0]["lr"]:.2e}')
-                print(f'Device: {self.device}, Epoch: {epoch}, '
-                      f'Train Loss: {train_loss:.6f}, Val Loss: {test_loss:.6f}')
+                print(f"Learning Rate: {optimizer.param_groups[0]['lr']:.2e}")
+                print(
+                    f"Device: {self.device}, Epoch: {epoch}, "
+                    f"Train Loss: {train_loss:.6f}, Val Loss: {test_loss:.6f}"
+                )
 
             # Save best model
             if test_loss < best_val_loss and epoch > self.min_epoch:
@@ -235,13 +252,13 @@ class Trainer:
                 os.makedirs(save_dir, exist_ok=True)
 
                 checkpoint = {
-                    'epoch': epoch,
-                    'model_state_dict': self.model.state_dict(),
-                    'optimizer_state_dict': optimizer.state_dict(),
-                    'scheduler_state_dict': scheduler.state_dict(),
-                    'best_val_loss': best_val_loss,
-                    'train_loss': train_loss,
-                    'val_loss': test_loss
+                    "epoch": epoch,
+                    "model_state_dict": self.model.state_dict(),
+                    "optimizer_state_dict": optimizer.state_dict(),
+                    "scheduler_state_dict": scheduler.state_dict(),
+                    "best_val_loss": best_val_loss,
+                    "train_loss": train_loss,
+                    "val_loss": test_loss,
                 }
 
                 # Save full checkpoint
@@ -255,12 +272,17 @@ class Trainer:
             # Wandb logging
             if self.config.wb:
                 import wandb
-                logs = {"train_loss": train_loss, "val_loss": test_loss, "lr": optimizer.param_groups[0]["lr"]}
-                wandb.log(logs, step=epoch+1)
 
-        print(f'\n=== Training Complete ===')
-        print(f'Best validation loss: {best_val_loss:.6f}')
-        print(f'Best epoch: {best_epoch}')
+                logs = {
+                    "train_loss": train_loss,
+                    "val_loss": test_loss,
+                    "lr": optimizer.param_groups[0]["lr"],
+                }
+                wandb.log(logs, step=epoch + 1)
+
+        print(f"\n=== Training Complete ===")
+        print(f"Best validation loss: {best_val_loss:.6f}")
+        print(f"Best epoch: {best_epoch}")
 
         # Save losses to CSV
         loss_dir = "results/experiments/logs"
@@ -269,7 +291,9 @@ class Trainer:
         with open(filename_csv, "w", newline="") as f:
             writer = csv.writer(f)
             writer.writerow(["Epoch", "Train Loss", "Validation Loss"])
-            for epoch, (train_loss, val_loss) in enumerate(zip(train_losses, val_losses)):
+            for epoch, (train_loss, val_loss) in enumerate(
+                zip(train_losses, val_losses)
+            ):
                 writer.writerow([epoch, train_loss, val_loss])
 
         print(f"Training and validation losses saved to '{filename_csv}'")

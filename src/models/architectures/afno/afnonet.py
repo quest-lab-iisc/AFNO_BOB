@@ -2,6 +2,7 @@
 AFNO (Adaptive Fourier Neural Operator) Network
 Main architecture for ocean surface dynamics prediction
 """
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -18,6 +19,7 @@ class AFNONet(nn.Module):
     Processes spatiotemporal data through patch embedding, Fourier operations,
     and transformer-style blocks for next-timestep prediction.
     """
+
     def __init__(self, config):
         super().__init__()
         self.img_size = config.data.img_size
@@ -40,20 +42,20 @@ class AFNONet(nn.Module):
         self.w = config.data.img_size[1] // self.patch_size[1]
 
         # AFNO transformer blocks
-        self.blocks = nn.ModuleList([
-            AFNOBlock(config) for i in range(config.afno2d.n_blocks)
-        ])
+        self.blocks = nn.ModuleList(
+            [AFNOBlock(config) for i in range(config.afno2d.n_blocks)]
+        )
 
         # Output projection head
         self.head = nn.Linear(
             config.data.emd_dim,
             self.out_chans * self.patch_size[0] * self.patch_size[1],
-            bias=False
+            bias=False,
         )
 
     @torch.jit.ignore
     def no_weight_decay(self):
-        return {'pos_embed', 'cls_token'}
+        return {"pos_embed", "cls_token"}
 
     def forward_features(self, x):
         B = x.shape[0]

@@ -12,3 +12,8 @@ wandb/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+
+# Published analysis inputs for offline reproduction
+!/analysis/**/*.npz
+!/analysis/uncertainty/inputs/results/
+!/analysis/revision_code/multistart/results/

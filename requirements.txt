@@ -29,3 +29,7 @@ eccodes==2.47.0
 # Optional: experiment tracking and tests
 wandb==0.23.1
 pytest==9.0.2
+
+scikit-image
+fvcore
+requests

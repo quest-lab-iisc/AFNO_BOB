@@ -35,6 +35,7 @@ Example:
     >>> inp.shape, atm_seq.shape, oce_seq.shape
     (torch.Size([11, 224, 224]), torch.Size([2, 6, 224, 224]), torch.Size([3, 5, 224, 224]))
 """
+
 import xarray as xr
 import numpy as np
 import torch
@@ -43,59 +44,32 @@ from pathlib import Path
 
 
 class NetCDFDataset(Dataset):
-    """PyTorch Dataset for ocean and atmospheric NetCDF data.
-
-    Attributes:
-        data_ocean: Open xarray Dataset for ocean.nc.
-        data_atm: Open xarray Dataset for atm.nc.
-        k_steps (int): Rollout horizon (1 = single-step).
-        rows (int): Northern boundary rows masked to zero (20).
-
-    Args:
-        config: Configuration object.
-        mean (dict): Climatological means keyed by variable name.
-        transform (PreprocessTransform): Normalisation + interpolation transform.
-        indices_ocean (array-like): Day indices for the ocean split.
-        indices_atm (array-like): Day indices for the atm split.
-        k_steps (int): Rollout horizon (default 1).
-
-    Example:
-        >>> ds = NetCDFDataset(config, mean, transform, idx_o, idx_a, k_steps=1)
-        >>> inp, out = ds[0]
-        >>> inp.shape
-        torch.Size([11, 224, 224])
-    """
-
-    def __init__(self, config, mean, transform=None, indices_ocean=None,
-                 indices_atm=None, k_steps: int = 1):
+    def __init__(
+        self,
+        config,
+        mean,
+        transform=None,
+        indices_ocean=None,
+        indices_atm=None,
+        k_steps: int = 1,
+    ):
         """Initialise dataset, open NetCDF files, and load normalisation stats."""
         self.data_dir = config.data.data_dir
-
-        # Ocean data
-        self.file_path_ocean = Path(self.data_dir) / f'{config.data.file_prefix}.nc'
+        self.file_path_ocean = Path(self.data_dir) / f"{config.data.file_prefix}.nc"
         self.data_ocean = xr.open_dataset(self.file_path_ocean)
         self.variable = config.data.variable
         self.out_variables = config.data.out_variable
-
-        # Atmospheric data
-        self.file_path_atm = Path(self.data_dir) / f'{config.data.file_prefix_atm}.nc'
+        self.file_path_atm = Path(self.data_dir) / f"{config.data.file_prefix_atm}.nc"
         self.data_atm = xr.open_dataset(self.file_path_atm)
         self.atm_variable = config.data.atm_variable
-
-        # Load variance for normalization
         mean_dir = config.data.mean_dir
-        self.ssr_std = np.sqrt(np.load(f'{mean_dir}/ssr_var_1993_2018_all_months.npy'))
-        self.tp_std = np.sqrt(np.load(f'{mean_dir}/tp_var_1993_2018_all_months.npy'))
-        self.msl_std = np.sqrt(np.load(f'{mean_dir}/msl_var_1993_2018_all_months.npy'))
-
-        # Indices for data splits
+        self.ssr_std = np.sqrt(np.load(f"{mean_dir}/ssr_var_1993_2018_all_months.npy"))
+        self.tp_std = np.sqrt(np.load(f"{mean_dir}/tp_var_1993_2018_all_months.npy"))
+        self.msl_std = np.sqrt(np.load(f"{mean_dir}/msl_var_1993_2018_all_months.npy"))
         self.indices_ocean = indices_ocean
         self.indices_atm = indices_atm
-
-        # Transform and mean normalization
         self.transform = transform
         self.mean = mean
-        self.rows = config.data.north_mask_rows
         self.k_steps = max(1, int(k_steps))
 
     def __len__(self) -> int:
@@ -125,18 +99,32 @@ class NetCDFDataset(Dataset):
             >>> t.shape
             torch.Size([1, 224, 224])
         """
-        if atm_var == 'ssr':
-            return self.transform(raw, self.mean[atm_var],
-                                  variable=atm_var, type='atm', variance=self.ssr_std)
-        elif atm_var == 'tp':
-            return self.transform(raw, self.mean[atm_var],
-                                  variable=atm_var, type='atm', variance=self.tp_std)
-        elif atm_var == 'msl':
-            return self.transform(raw, self.mean[atm_var],
-                                  variable=atm_var, type='atm', variance=self.msl_std)
+        if atm_var == "ssr":
+            return self.transform(
+                raw,
+                self.mean[atm_var],
+                variable=atm_var,
+                type="atm",
+                variance=self.ssr_std,
+            )
+        elif atm_var == "tp":
+            return self.transform(
+                raw,
+                self.mean[atm_var],
+                variable=atm_var,
+                type="atm",
+                variance=self.tp_std,
+            )
+        elif atm_var == "msl":
+            return self.transform(
+                raw,
+                self.mean[atm_var],
+                variable=atm_var,
+                type="atm",
+                variance=self.msl_std,
+            )
         else:
-            return self.transform(raw, self.mean[atm_var],
-                                  variable=atm_var, type='atm')
+            return self.transform(raw, self.mean[atm_var], variable=atm_var, type="atm")
 
     def _load_atm_step(self, atm_idx: int) -> torch.Tensor:
         """Load and normalise one day of atmospheric forcing.
@@ -155,13 +143,13 @@ class NetCDFDataset(Dataset):
         """
         parts = []
         for atm_var in self.atm_variable:
-            raw = self.data_atm[atm_var][atm_idx:atm_idx + 1].values
+            raw = self.data_atm[atm_var][atm_idx : atm_idx + 1].values
             if self.transform:
                 t = self._transform_atm(atm_var, raw)
             else:
                 t = torch.tensor(raw, dtype=torch.float32)
             parts.append(t)
-        return torch.cat(parts, dim=0).squeeze(1)   # (n_atm, 224, 224)
+        return torch.cat(parts, dim=0).squeeze(1)
 
     def _load_ocean_step(self, ocean_idx: int) -> torch.Tensor:
         """Load and normalise ocean state at a single time step.
@@ -179,15 +167,13 @@ class NetCDFDataset(Dataset):
         """
         parts = []
         for variable in self.variable:
-            raw = self.data_ocean[variable][ocean_idx:ocean_idx + 1].values
+            raw = self.data_ocean[variable][ocean_idx : ocean_idx + 1].values
             if self.transform:
                 t = self.transform(raw, self.mean[variable], variable=variable)
-                if self.rows > 0:
-                    t[:, :, -self.rows:, :] = 0.0
             else:
                 t = torch.tensor(raw, dtype=torch.float32)
             parts.append(t)
-        return torch.cat(parts, dim=0).squeeze(1)   # (n_ocean, 224, 224)
+        return torch.cat(parts, dim=0).squeeze(1)
 
     def __getitem__(self, idx):
         """Return one training sample, single-step or multi-step depending on k_steps.
@@ -211,28 +197,18 @@ class NetCDFDataset(Dataset):
         """
         ocean_idx = self.indices_ocean[idx]
         atm_idx = self.indices_atm[idx]
-
-        # --- Build standard 1-step input (atm at t+1, ocean at t) ---
-        atm_t1 = self._load_atm_step(atm_idx + 1)         # (6, 224, 224)
-        oce_t0 = self._load_ocean_step(ocean_idx)           # (5, 224, 224)
-        input_frame = torch.cat([atm_t1, oce_t0], dim=0)   # (11, 224, 224)
-
-        # --- Ocean target at t+1 ---
-        oce_t1 = self._load_ocean_step(ocean_idx + 1)      # (5, 224, 224)
-
+        atm_t1 = self._load_atm_step(atm_idx + 1)
+        oce_t0 = self._load_ocean_step(ocean_idx)
+        input_frame = torch.cat([atm_t1, oce_t0], dim=0)
+        oce_t1 = self._load_ocean_step(ocean_idx + 1)
         if self.k_steps == 1:
-            return input_frame, oce_t1
-
-        # --- Multi-step: extend to t+2, ..., t+k ---
+            return (input_frame, oce_t1)
         ocean_steps = [oce_t1]
         for step in range(2, self.k_steps + 1):
             ocean_steps.append(self._load_ocean_step(ocean_idx + step))
-        ocean_sequence = torch.stack(ocean_steps, dim=0)    # (k, 5, 224, 224)
-
-        # --- Atm sequence for steps 2, ..., k (step 1 atm is already in input_frame) ---
+        ocean_sequence = torch.stack(ocean_steps, dim=0)
         atm_steps = []
         for step in range(2, self.k_steps + 1):
             atm_steps.append(self._load_atm_step(atm_idx + step))
-        atm_sequence = torch.stack(atm_steps, dim=0)        # (k-1, 6, 224, 224)
-
-        return input_frame, atm_sequence, ocean_sequence
+        atm_sequence = torch.stack(atm_steps, dim=0)
+        return (input_frame, atm_sequence, ocean_sequence)
